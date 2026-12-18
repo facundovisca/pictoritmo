@@ -4,6 +4,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Autómata del gesto</title>
+    <script>
+      // Antes de cargar el taller, evitar que el navegador restaure el scroll de una recarga.
+      history.scrollRestoration = 'manual';
+      if (['', '#inicio', '#welcome'].includes(location.hash)) {
+        const startAtTop = event => {
+          if (!event.persisted && ['', '#inicio', '#welcome'].includes(location.hash)) {
+            window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+          }
+        };
+        window.addEventListener('pageshow', startAtTop, {once: true});
+        // Respetar a quien ya empezó a recorrer la página durante la carga.
+        for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+          window.addEventListener(type, () => window.removeEventListener('pageshow', startAtTop),
+            {once: true, passive: true});
+        }
+      }
+    </script>
     <script src="p5.min.js"></script>
     <link rel="stylesheet" href="archivo.css">
     <style>
@@ -251,21 +268,6 @@
         font-size: 12px;
         font-variant-numeric: tabular-nums;
       }
-      #paintingProgress {
-        appearance: none;
-        flex: 1;
-        min-width: 0;
-        height: 5px;
-        border: 0;
-        border-radius: 5px;
-        overflow: hidden;
-        background: var(--line);
-        accent-color: #d48a67;
-      }
-      #paintingProgress::-webkit-progress-bar { background: var(--line); }
-      #paintingProgress::-webkit-progress-value { background: #d48a67; }
-      #paintingProgress::-moz-progress-bar { background: #d48a67; }
-      #percentage { min-width: 4ch; text-align: right; }
       #phase {
         color: var(--muted);
         font-size: 12px;
@@ -282,20 +284,6 @@
       #metricsText {
         white-space: pre-wrap;
         font-size: 11px;
-      }
-      body.immersive header,
-      body.immersive aside,
-      body.immersive footer {
-        display: none;
-      }
-      body.immersive .layout {
-        display: block;
-      }
-      body.immersive #view {
-        height: 100vh;
-      }
-      body.immersive canvas {
-        max-height: calc(100vh - 145px);
       }
       @media (max-width: 720px) {
         .layout {
@@ -323,34 +311,83 @@
   <link rel="stylesheet" href="edicion.css"></head>
   <body>
     <section id="welcome">
-<nav><a href="#welcome">Facundo Visca <small>/ 2026</small></a><a href="#serie">Obras</a><button id="personal">Archivo personal</button><button id="about">Acerca de la obra</button></nav>
+<nav aria-label="Navegación principal">
+  <a href="#inicio" class="signature">Facundo Visca <small>/ 2026</small></a>
+  <a href="#inicio">Inicio</a>
+  <a href="#obras">Obras</a>
+  <a href="#taller" id="workshopLink">Taller</a>
+  <a href="#archivo" id="personal" aria-haspopup="dialog">Archivo personal</a>
+  <a href="#acerca-de-la-obra" id="about">Acerca de la obra</a>
+</nav>
+<div id="exhibition">
 <div class="cover">
 <div class="title"><small>Investigación pictórica algorítmica.</small>
-<h1>autómata<br>del gesto.</h1>
+<h1 tabindex="-1">autómata<br>del gesto.</h1>
 <p>El dispositivo exhibe su propio hacer pictórico y lo convierte en objeto de contemplación.</p>
 <button id="enter">Ingresar al taller <span aria-hidden="true">↗</span></button></div>
-<figure><img id="coverArt" src="obras/realismo-842206724.png" alt="Retrato con pañuelo verde">
-<figcaption><span>Realismo · Paleta natural</span><button id="enlargeCover">Ampliar obra</button></figcaption></figure>
+<div class="projection">
+  <figure id="process">
+    <img id="film" src="obras/realismo-1034188455.webp" width="680" height="850"
+         fetchpriority="high" alt="Retrato con pañuelo verde">
+    <figcaption>
+      <span>Realismo · Paleta natural</span>
+      <span id="frameNumber" aria-hidden="true">Obra terminada</span>
+      <div class="transport">
+        <button id="play">Reproducir proceso</button>
+        <button id="restartFilm">Reiniciar</button>
+        <button id="enlargeCover" aria-haspopup="dialog">Ampliar obra</button>
+      </div>
+      <span id="filmNotice" role="status"></span>
+    </figcaption>
+  </figure>
 </div>
-<section id="serie"><small>01 / Obras seleccionadas</small><h2>Lenguajes pictóricos</h2>
-<details id="process"><summary>Ver proceso · Impresionismo · Oliva y malva</summary>
-<img id="film" loading="lazy" src="obras/portada.webp" alt="Retrato con pañuelo verde en proceso">
-<button id="play">Reproducir proceso</button></details>
+</div>
+<section id="serie" tabindex="-1"><small>01 / Obras seleccionadas</small><h2>Lenguajes pictóricos</h2>
 <p>Cuatro aproximaciones a la construcción algorítmica de la imagen. Cada lenguaje propone una relación particular entre el gesto, el color, la materia y la representación.</p>
 <div class="plates"><article><button data-plate="0" aria-label="Ampliar obra en Realismo"><img loading="lazy" src="obras/1.webp" alt="Retrato · Realismo"></button><h3>Realismo</h3><p>Construcción de la imagen mediante la organización de masas cromáticas, volúmenes, relaciones tonales y detalles. La semejanza emerge progresivamente de la ejecución pictórica.</p></article><article><button data-plate="1" aria-label="Ampliar obra en Impresionismo"><img loading="lazy" src="obras/2.webp" alt="Valle de montaña · Impresionismo"></button><h3>Impresionismo</h3><p>Exploración de la luz y el color mediante pinceladas visibles, fragmentación cromática y relaciones ópticas entre los pigmentos.</p></article><article><button data-plate="2" aria-label="Ampliar obra en Acuarela"><img loading="lazy" src="obras/acuarela-2601783533.png" alt="Árbol y cumbres nevadas · Acuarela"></button><h3>Acuarela</h3><p>Exploración de la transparencia, la fluidez, las superposiciones cromáticas y la relación entre el pigmento y el soporte.</p></article><article><button data-plate="3" aria-label="Ampliar obra en Carbonilla"><img loading="lazy" src="obras/3.webp" alt="Retrato · Carbonilla"></button><h3>Carbonilla</h3><p>Construcción de la imagen a partir del trazo, la mancha, las relaciones tonales y la expresividad de la materia.</p></article></div>
-</section><div class="end"><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
+<section id="study" aria-labelledby="studyTitle">
+  <small>Registro de ejecución</small>
+  <h3 id="studyTitle">Retrato con pañuelo verde</h3>
+  <p>Realismo · Paleta natural · Ritmo del taller al 75 %</p>
+  <div id="stills"></div>
+  <button id="watchStudy" aria-haspopup="dialog">Ver la ejecución completa</button>
+  <p class="caption">73 capturas del lienzo a lo largo de 50,9 segundos. Referencia fotográfica de <a href="https://121clicks.com/inspirations/mou-aysha-bangladesh-portraits-light-eyes/" target="_blank" rel="noopener noreferrer">Mou Aysha</a>.</p>
 </section>
-<dialog id="plate"><form method="dialog"><button>Cerrar</button></form><img alt=""><p></p></dialog>
-<dialog id="project" aria-labelledby="projectTitle"><form method="dialog"><button>Cerrar</button></form>
+<section id="comparison" hidden aria-labelledby="comparisonTitle">
+  <small>Estudio comparativo</small>
+  <h3 id="comparisonTitle">Una referencia, cuatro interpretaciones</h3>
+  <p>Seguí una misma forma a través de las cuatro obras. ¿Dónde la construye el color, dónde la sostiene una línea y dónde aparece el papel?</p>
+  <div class="plates"></div>
+</section>
+</section><div class="end"><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
+</div>
+<article id="project" aria-labelledby="projectTitle" hidden>
 <small>Facundo Visca · Artista multimedial · 2026</small>
-<h2 id="projectTitle">Acerca de la obra</h2>
-<p>En un contexto en el que las tecnologías de inteligencia artificial permiten generar imágenes de diversos estilos pictóricos en cuestión de segundos, Autómata del gesto propone explorar una utilización del algoritmo orientada no exclusivamente a la obtención de resultados, sino al procedimiento de producción de la imagen.</p><p>La historia de la pintura moderna permite establecer un paralelismo con el actual contexto tecnológico. Durante el siglo XIX, la aparición de la fotografía contribuyó a cuestionar la representación mimética como finalidad privilegiada de la pintura. Diversas corrientes artísticas comenzaron a explorar la autonomía del lenguaje pictórico, reivindicando la materia, el gesto, la pincelada y los propios procedimientos de producción de la imagen.</p><p>Lejos de pretender sustituir al artista, la obra reconoce la complejidad de la práctica pictórica y el valor que adquieren en ella la intuición, la experimentación, el accidente y el error. Aquello que desde una lógica computacional puede entenderse como una desviación respecto de un resultado esperado, en el ámbito artístico puede constituir un hallazgo expresivo.</p><p>A partir de una referencia visual, el autómata construye progresivamente una interpretación pictórica sobre un lienzo vacío. La dirección, la escala, la textura y la superposición de los trazos, así como la organización de las masas cromáticas, la construcción de volúmenes y el tratamiento de los detalles, constituyen algunas de las dimensiones sobre las que opera el algoritmo.</p><p>Paradójicamente, la obra recurre a un dispositivo maquínico, asociado históricamente a la automatización y la eficiencia, para reivindicar la temporalidad del acto creativo. El tiempo de ejecución deja de entenderse exclusivamente como un costo computacional para constituirse en una dimensión expresiva de la obra.</p>
-<small>Proyecto artístico y experimental en desarrollo.</small></dialog>
+<h2 id="projectTitle" tabindex="-1">Acerca de la obra</h2>
+<p>En un contexto en el que las tecnologías de inteligencia artificial permiten generar imágenes de diversos estilos pictóricos en cuestión de segundos, Autómata del gesto propone explorar una utilización del algoritmo orientada no exclusivamente a la obtención de resultados, sino al procedimiento de producción de la imagen.</p>
+<p>La historia de la pintura moderna permite establecer un paralelismo con el actual contexto tecnológico. Durante el siglo XIX, la aparición de la fotografía contribuyó a cuestionar la representación mimética como finalidad privilegiada de la pintura. Diversas corrientes artísticas comenzaron a explorar la autonomía del lenguaje pictórico, reivindicando la materia, el gesto, la pincelada y los propios procedimientos de producción de la imagen.</p>
+<p>Autómata del gesto no propone aplicar una apariencia pictórica sobre una imagen preexistente. La referencia visual constituye un punto de partida para una construcción progresiva, en la que cada trazo participa de la conformación de una nueva imagen.</p>
+<p>Lejos de pretender sustituir al artista, la obra reconoce la complejidad de la práctica pictórica y el valor que adquieren en ella la intuición, la experimentación, el accidente y el error. Aquello que desde una lógica computacional puede entenderse como una desviación respecto de un resultado esperado, en el ámbito artístico puede constituir un hallazgo expresivo.</p>
+<p>A partir de una referencia visual, el autómata construye progresivamente una interpretación pictórica sobre un lienzo vacío. La dirección, la escala, la textura y la superposición de los trazos, así como la organización de las masas cromáticas, la construcción de volúmenes y el tratamiento de los detalles, constituyen algunas de las dimensiones sobre las que opera el algoritmo.</p>
+<p>El dispositivo incorpora una memoria de sus propias interpretaciones y de las valoraciones recibidas. Esta dimensión introduce la posibilidad de una sensibilidad pictórica algorítmica en transformación, condicionada por la interacción con el espectador, sin pretender equipararla a la subjetividad humana.</p>
+<p>Paradójicamente, la obra recurre a un dispositivo maquínico, asociado históricamente a la automatización y la eficiencia, para reivindicar la temporalidad del acto creativo. El tiempo de ejecución deja de entenderse exclusivamente como un costo computacional para constituirse en una dimensión expresiva de la obra.</p>
+<small>Proyecto artístico y experimental en desarrollo.</small>
+<div class="readingLinks"><a href="#obras">Ver las obras</a><a href="#taller">Ingresar al taller ↗</a></div>
+</article>
+</section>
+<dialog id="projectionRoom" aria-label="Proceso pictórico ampliado"></dialog>
+<script src="portada.js"></script>
+<dialog id="plate" aria-labelledby="plateLabel">
+  <form method="dialog"><button type="button" id="zoomPlate" aria-pressed="false">Ver detalle</button><button>Cerrar</button></form>
+  <div id="plateWindow" tabindex="0" aria-label="Obra ampliada"><img alt=""></div>
+  <p id="plateLabel"></p>
+</dialog>
+
 <section id="app" hidden>
       <header>
         <button id="home">← Inicio</button><h2>autómata del gesto.</h2>
         <div class="actions"><button id="tools" hidden>Ajustes</button><button id="collection">Archivo</button>
-        <button id="immersive">Modo inmersivo</button></div>
+        <button id="immersive" hidden aria-controls="stage">Modo inmersivo</button></div>
       </header>
       <div class="layout">
         <aside>
@@ -360,7 +397,8 @@
           >
             Subir imagen
           </button>
-          <button id="cameraOpen" aria-haspopup="dialog">Cámara</button></div>
+          <button id="cameraOpen" aria-haspopup="dialog">Cámara</button>
+          <button id="openExamples" aria-haspopup="dialog" aria-controls="examples">Referencias de ejemplo</button></div>
           <button id="adjustPhoto" aria-haspopup="dialog" hidden>Ajustar fotografía</button>
           <details hidden id="imagination">
             <summary>Imaginar una obra</summary>
@@ -381,15 +419,18 @@
             <select id="subject"></select>
             <small id="subjectHint" role="status"></small>
           </div>
-          <label class="eyebrow" for="styleMode">02 / Lenguaje</label>
+          <div class="eyebrow" id="languagesTitle">02 / Lenguajes pictóricos</div>
+          <small id="currentPalette" hidden></small>
           <div id="samples" role="group" aria-label="Lenguaje"><button data-style="Realismo"><img alt="" src="obras/1.webp">Realismo</button><button data-style="Impresionismo"><img alt="" src="obras/2.webp">Impresionismo</button><button data-style="Acuarela"><img alt="" src="obras/acuarela-2601783533.png">Acuarela</button><button data-style="Carbonilla"><img alt="" src="obras/3.webp">Carbonilla</button></div><select id="styleMode">
             <option>Realismo</option>
             <option>Impresionismo</option>
             <option>Acuarela</option>
             <option>Carbonilla</option>
           </select>
-          <label class="eyebrow" for="paletteSlot">03 / Paleta</label>
-          <select id="paletteSlot"></select><div id="tones" aria-hidden="true"></div>
+          <label class="eyebrow" id="paletteTitle" for="paletteSlot">03 / Paleta</label>
+          <select id="paletteSlot"></select>
+          <div id="charcoalKey" hidden><span>Carbón</span><span>Papel</span></div>
+          <div id="tones" aria-hidden="true"></div>
           <div id="brushPanel" hidden>
             <small>El autómata combina los pinceles según el motivo.</small>
             <div id="scenePigments" hidden>
@@ -398,6 +439,14 @@
             </div>
           </div>
           <button class="primary" id="begin" disabled>Pintar</button>
+          <details id="memoryStory">
+            <summary>Memoria pictórica</summary>
+            <p>El autómata conserva en este navegador sus interpretaciones y tus valoraciones.</p>
+            <p id="memoryLanguage"></p>
+            <p>Una desviación o un error pueden abrir otra posibilidad pictórica.</p>
+            <button id="memoryHistory" aria-haspopup="dialog">Ver y valorar interpretaciones</button>
+            <button id="memorySettings" aria-controls="memory">Ajustes de memoria</button>
+          </details>
           
           <details id="advanced">
             <summary>Opciones avanzadas</summary>
@@ -408,13 +457,14 @@
               <option value="fast">Finalizar rápidamente</option>
             </select>
             <details id="memory">
-              <summary>Memoria pictórica</summary>
+              <summary>Ajustes de memoria</summary>
               <label for="learningMode">Próxima interpretación</label>
-              <select id="learningMode">
+              <select id="learningMode" aria-describedby="memoryModeHelp">
                 <option value="active">Aprender con cada voto</option>
                 <option value="frozen">Pausar aprendizaje</option>
-                <option value="original">Comportamiento del 11</option>
+                <option value="original">Sin preferencias previas</option>
               </select>
+              <small id="memoryModeHelp">Al pausar, se mantienen las preferencias actuales. Los votos nuevos se incorporan al reanudar. "Sin preferencias previas" permite pintar sin su influencia y conserva el historial.</small>
               <div id="preferences"></div>
               <button id="exportMemory">Exportar memoria</button>
               <button id="importMemory">Importar memoria</button>
@@ -433,7 +483,14 @@
         </aside>
         <main id="view">
           <div id="stage">
+            <div id="firstStep">
+              <h2>Elegí una referencia para empezar.</h2>
+              <p>La imagen se construye trazo a trazo. Podés observar el proceso a tu propio ritmo.</p>
+            </div>
             <img id="preview" alt="Fotografía antes de pintar" hidden draggable="false">
+            <button id="exitImm" hidden aria-label="Salir del modo inmersivo" aria-keyshortcuts="Escape">
+              <span id="immersiveHint"></span>
+            </button>
           </div>
           <div id="rating" hidden>
             <details id="result"><summary>Ficha pictórica</summary><p></p></details>
@@ -443,19 +500,17 @@
           </div>
           <div class="progress-row">
             <span id="phase" aria-live="polite">Esperando una imagen</span>
-            <progress id="paintingProgress" aria-label="Progreso estimado de la obra" max="100" value="0"></progress>
-            <span id="percentage" aria-hidden="true">0%</span>
           </div>
           <div class="toolbar">
-            <button id="pause" disabled>Pausa</button>
+            <button id="pause" disabled>Pausar</button>
             <div id="tempoSlot"></div>
+            <button id="stopPainting" aria-haspopup="dialog">Detener</button>
             <button id="loupe" disabled aria-pressed="false" title="Mové el puntero o arrastrá sobre la imagen. Usá las flechas para recorrerla.">
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M5 8h6M8 5v6"/></svg> Lupa
             </button>
             <select id="magnification" aria-label="Aumento de la lupa" hidden><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option></select>
             <button id="compare" disabled>Ver referencia</button
-            ><button id="export" disabled>Guardar obra</button
-            ><button id="exitImm" hidden>Salir</button>
+            ><button id="export" disabled>Guardar obra</button>
           </div>
         </main>
       </div>
@@ -504,8 +559,18 @@
     <dialog id="archive" aria-labelledby="archiveTitle">
       <div class="actions"><h2 id="archiveTitle">Archivo personal</h2>
         <button id="closeArchive" autofocus>Cerrar</button></div>
-      <p>Un registro de la producción pictórica del autómata. Miniaturas guardadas en este navegador. Para conservar la obra completa, usá Guardar obra al terminar.</p>
-      <div class="actions">
+      <div id="emptyArchive" hidden>
+        <h3>Tu primera interpretación</h3>
+        <p>Este espacio conserva un registro de las interpretaciones realizadas durante tu experiencia con el autómata.</p>
+        <button id="archiveEnter">Ingresar al taller ↗</button>
+      </div>
+      <section id="archiveMemory" hidden aria-labelledby="archiveMemoryTitle">
+        <h3 id="archiveMemoryTitle">Memoria pictórica</h3>
+        <p>Elegí un motivo y recorré sus interpretaciones, de la más reciente a la más antigua. ¿Cómo cambia el gesto de una obra a otra?</p>
+        <p>Podés valorar una obra entera o detenerte en un rasgo. En Realismo e Impresionismo, tus elecciones pueden orientar nuevas pinceladas. En Acuarela y Carbonilla, quedan registradas sin modificar los trazos.</p>
+      </section>
+      <p id="storageNote">Este navegador guarda una miniatura, la ficha y tus valoraciones. Para conservar la obra completa, descargá el PNG con "Guardar obra" en el taller antes de comenzar otra pintura o cerrar la página.</p>
+      <div class="actions" id="archiveFilters" hidden>
         <select id="technique" aria-label="Filtrar por lenguaje"><option value="">Todos los lenguajes</option><option>Realismo</option><option>Impresionismo</option><option>Acuarela</option><option>Carbonilla</option></select><select id="filter" aria-label="Filtrar por valoración">
           <option value="all">Todas las obras</option>
           <option value="1">Me gusta</option>
@@ -544,6 +609,40 @@
     
     
     
-  <script src="taller.min.js"></script></body>
+  <dialog id="examples" aria-labelledby="examplesTitle">
+    <form method="dialog"><h2 id="examplesTitle">Referencias de ejemplo</h2><button>Cerrar</button></form>
+    <div class="examplesGrid">
+      <button data-photo="retrato"><img alt="" width="1280" height="1601">Retrato</button>
+      <button data-photo="paisaje"><img alt="" width="1280" height="853">Paisaje</button>
+      <button data-photo="bodegon"><img alt="" width="960" height="738">Naturaleza muerta</button>
+      <button data-photo="venecia"><img alt="" width="960" height="1280">Escena urbana</button>
+    </div>
+    <p role="status"></p>
+    <details><summary>Créditos fotográficos · CC0</summary>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Pexels-george-desipris-818261.jpg">Retrato · George Desipris</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Lake_Mountain_Landscape.jpg">Paisaje · Bonnie Moreland</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:-Still_Life_with_Fruit-_MET_DP209008.jpg">Naturaleza muerta · Roger Fenton, The Metropolitan Museum of Art</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:VeneziaCanale.jpg">Venecia · Andrea Papaccio Napoletano</a></li>
+      </ul>
+    </details>
+  </dialog>
+  <dialog id="stopDialog" aria-labelledby="stopTitle" aria-describedby="stopNote">
+    <h2 id="stopTitle">¿Detener la pintura?</h2>
+    <p id="stopNote">Podés guardar el lienzo tal como está. Una vez detenida, la ejecución no se puede retomar.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Cancelar</button>
+      <button value="stop">Detener</button>
+    </form>
+  </dialog>
+  <script src="ejecucion.js"></script>
+  <script src="fichas.js"></script>
+  <script src="taller.min.js"></script>
+  <script src="referencias.js"></script>
+  <script src="inmersion.js"></script>
+  <script src="paletas.js"></script>
+  <script src="memoria.js"></script>
+  <script src="galeria.js"></script>
+  <script src="navegacion.js"></script></body>
 </html>
 

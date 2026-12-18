@@ -6,6 +6,16 @@
 #archive::backdrop {background:#000b}
 #archiveTitle {margin:0 auto 0 0;font:normal 30px Georgia,serif}
 #archive p {line-height:1.5}
+#archiveMemory {margin-top:20px;padding:16px 0;border-block:1px solid #cec7bb}
+#archiveMemory h3 {margin:0;font:normal 24px Georgia;color:#85432e}
+#archive #archiveMemory p {margin:8px 0 0;max-width:76ch;font:17px/1.45 Georgia;color:#37322e}
+#memoryStory {border-top:1px solid var(--line);padding-top:8px}
+#memoryStory summary {font:normal 19px/1.4 Georgia}
+#memoryStory p {font:14px/1.45 system-ui;color:#d2cdc4;margin:10px 0}
+#app #memoryStory button {display:block;background:none;border:0;color:#efaf94;padding:6px 0;text-align:left;text-decoration:underline;text-underline-offset:4px}
+#app #memoryStory button:hover {color:var(--ivory)}
+#memoryModeHelp {line-height:1.5}
+#memory {scroll-margin-top:12px}
 #gallery {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:24px;margin-top:22px;align-items:start}
 #gallery article {display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 #gallery img {width:100%;height:220px;object-fit:contain;background:#141413}
@@ -14,6 +24,16 @@
 #gallery dl {display:grid;grid-template-columns:auto 1fr;gap:6px;font-size:13px}
 #gallery dd {margin:0;text-align:right;overflow-wrap:anywhere}
 #gallery dt {color:var(--muted)}
+#emptyArchive {padding:clamp(32px,7vw,86px) 0;border-block:1px solid #cec7bb;margin-top:20px}
+#emptyArchive h3 {font:normal clamp(30px,4vw,54px)/1.1 Georgia;margin:0}
+#archive #emptyArchive p {font:20px/1.45 Georgia;max-width:44ch;color:#37322e}
+#archive #archiveEnter {background:#24221f;color:#f0ede5;border:0;padding:14px 20px}
+#archive #storageNote {font-size:13px;max-width:84ch;margin:18px 0}
+#archiveFilters select {max-width:100%}
+#archive #gallery:empty {display:none}
+#gallery .workInfo {margin:0 0 6px;font-size:13px;line-height:1.4}
+#gallery article>.actions::before {content:"Valoración";flex-basis:100%;color:var(--muted);font-size:13px}
+#gallery article>details {border-top:1px solid #cec7bb;padding-top:10px;font-size:13px}
 #gallery button {padding:8px}
 #memory {margin:14px 0;display:grid;gap:9px}
 #memory summary {cursor:pointer;color:var(--ivory)}
