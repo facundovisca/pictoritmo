@@ -317,7 +317,7 @@
   <a href="#obras">Obras</a>
   <a href="#taller" id="workshopLink">Taller</a>
   <a href="#archivo" id="personal" aria-haspopup="dialog">Archivo personal</a>
-  <a href="#acerca-de-la-obra" id="about">Acerca de la obra</a>
+  <a href="#acerca-de-la-obra" id="about" aria-haspopup="dialog" aria-controls="project">Acerca de la obra</a>
 </nav>
 <div id="exhibition">
 <div class="cover">
@@ -361,9 +361,13 @@
 </section>
 </section><div class="end"><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
 </div>
-<article id="project" aria-labelledby="projectTitle" hidden>
+<dialog id="project" aria-labelledby="projectTitle">
+<div class="readingHeader">
+  <h2 id="projectTitle">Acerca de la obra</h2>
+  <button id="closeProject" autofocus>Cerrar</button>
+</div>
+<div id="readingBody" tabindex="0" role="region" aria-labelledby="projectTitle">
 <small>Facundo Visca · Artista multimedial · 2026</small>
-<h2 id="projectTitle" tabindex="-1">Acerca de la obra</h2>
 <p>En un contexto en el que las tecnologías de inteligencia artificial permiten generar imágenes de diversos estilos pictóricos en cuestión de segundos, Autómata del gesto propone explorar una utilización del algoritmo orientada no exclusivamente a la obtención de resultados, sino al procedimiento de producción de la imagen.</p>
 <p>La historia de la pintura moderna permite establecer un paralelismo con el actual contexto tecnológico. Durante el siglo XIX, la aparición de la fotografía contribuyó a cuestionar la representación mimética como finalidad privilegiada de la pintura. Diversas corrientes artísticas comenzaron a explorar la autonomía del lenguaje pictórico, reivindicando la materia, el gesto, la pincelada y los propios procedimientos de producción de la imagen.</p>
 <p>Autómata del gesto no propone aplicar una apariencia pictórica sobre una imagen preexistente. La referencia visual constituye un punto de partida para una construcción progresiva, en la que cada trazo participa de la conformación de una nueva imagen.</p>
@@ -373,7 +377,8 @@
 <p>Paradójicamente, la obra recurre a un dispositivo maquínico, asociado históricamente a la automatización y la eficiencia, para reivindicar la temporalidad del acto creativo. El tiempo de ejecución deja de entenderse exclusivamente como un costo computacional para constituirse en una dimensión expresiva de la obra.</p>
 <small>Proyecto artístico y experimental en desarrollo.</small>
 <div class="readingLinks"><a href="#obras">Ver las obras</a><a href="#taller">Ingresar al taller ↗</a></div>
-</article>
+</div>
+</dialog>
 </section>
 <dialog id="projectionRoom" aria-label="Proceso pictórico ampliado"></dialog>
 <script src="portada.js"></script>

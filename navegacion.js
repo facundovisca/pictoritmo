@@ -3,6 +3,9 @@
   const welcome = byId('welcome');
   const app = byId('app');
   const archive = byId('archive');
+  const project = byId('project');
+  const readingBody = byId('readingBody');
+  const dialogs = new Map([['archivo', archive], ['acerca-de-la-obra', project]]);
   const names = {
     inicio:'Inicio', obras:'Obras', taller:'Taller', archivo:'Archivo personal',
     'acerca-de-la-obra':'Acerca de la obra'
@@ -19,37 +22,42 @@
   }
 
   function remember() {
-    if (entry && entry.page !== 'archivo') positions.set(entry.key, scrollY);
+    if (entry && entry.page !== 'archivo') {
+      positions.set(entry.key, dialogs.get(entry.page) === project ? readingBody.scrollTop : scrollY);
+    }
   }
 
   function render(state, restore = false) {
     const previous = entry;
     entry = state;
     const page = state.page;
-    const base = page === 'archivo' ? state.base : page;
+    const modal = dialogs.get(page);
+    const base = modal ? state.base : page;
     const workshop = base === 'taller';
-    const reading = base === 'acerca-de-la-obra';
     if (!workshop && document.body.classList.contains('immersive')) byId('exitImm').click();
     for (const dialog of document.querySelectorAll('dialog[open]')) {
-      if (dialog === archive && page === 'archivo') continue;
+      if (dialog === modal) continue;
       if (dialog.id === 'cameraDialog') byId('cameraCancel').click();
       else dialog.close();
     }
     // La aplicación permanece montada. Navegar no modifica el ritmo ni la pausa.
     welcome.hidden = workshop;
     app.hidden = !workshop;
-    byId('exhibition').hidden = reading;
-    byId('project').hidden = !reading;
     for (const link of welcome.querySelectorAll('nav a:not(.signature)')) {
       if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
     document.title = page === 'inicio' ? 'Autómata del gesto' : names[page] + ' · Autómata del gesto';
-    if (page === 'archivo') {
+    if (modal === project) {
+      if (!project.open) project.showModal();
+      readingBody.scrollTop = positions.get(state.key) ?? 0;
+      return;
+    }
+    if (modal === archive) {
       if (!archive.open) archive.abrir();
       return;
     }
-    const target = workshop ? byId('home') : reading ? byId('projectTitle') :
+    const target = workshop ? byId('home') :
       page === 'obras' ? byId('serie') : welcome.querySelector('h1');
     const top = restore ? positions.get(state.key) : undefined;
     if (top !== undefined) window.scrollTo(0, top);
@@ -58,13 +66,13 @@
       target.scrollIntoView();
     }
     else if (previous || page !== 'inicio') window.scrollTo(0, 0);
-    if (previous && previous.page !== 'archivo') target.focus({preventScroll:true});
+    if (previous && (!dialogs.has(previous.page) || previous.base !== page)) target.focus({preventScroll:true});
   }
 
   function go(page, replace = false) {
     remember();
     const state = {page, key:++sequence};
-    if (page === 'archivo') {
+    if (dialogs.has(page)) {
       state.base = entry?.page || 'inicio';
       state.fromLink = Boolean(entry);
     }
@@ -85,18 +93,20 @@
   byId('enter').onclick = byId('again').onclick = () => go('taller');
   byId('home').onclick = () => go('inicio');
   byId('collection').onclick = () => go('archivo');
-  function closeArchive() {
-    if (entry.page !== 'archivo') return;
+  function closeModal() {
+    if (!dialogs.has(entry.page)) return;
     if (entry.fromLink) history.back();
     else go('inicio', true);
   }
-  byId('closeArchive').onclick = closeArchive;
-  archive.addEventListener('cancel', event => {
-    event.preventDefault();
-    closeArchive();
-  });
+  byId('closeArchive').onclick = byId('closeProject').onclick = closeModal;
+  for (const dialog of dialogs.values()) {
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      closeModal();
+    });
+  }
   byId('archiveEnter').onclick = () => {
-    if (entry.base === 'taller') return closeArchive();
+    if (entry.base === 'taller') return closeModal();
     go('taller', true);
     byId('choose').focus();
   };
