@@ -360,7 +360,18 @@
   <div class="plates"></div>
 </section>
 </section><div class="end"><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
+  <div style="text-align:right; padding-bottom:24px">
+    <img id="visitas" hidden height="20" alt="Visitas acumuladas a la obra" referrerpolicy="no-referrer">
+  </div>
 </div>
+<script>
+  // Las pruebas locales no deben sumar visitas al sitio publicado.
+  if (location.protocol === 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const contador = document.getElementById('visitas');
+    contador.onload = () => { contador.hidden = false; };
+    contador.src = 'https://hits.sh/facundovisca.github.io/automata-del-gesto-web.svg?style=flat-square&label=visitas&color=85432e&labelColor=564d44';
+  }
+</script>
 <dialog id="project" aria-labelledby="projectTitle">
 <div class="readingHeader">
   <h2 id="projectTitle">Acerca de la obra</h2>
