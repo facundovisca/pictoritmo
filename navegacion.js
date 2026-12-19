@@ -47,7 +47,7 @@
       if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    document.title = page === 'inicio' ? 'Pictoritmo' : names[page] + ' · Pictoritmo';
+    document.title = page === 'inicio' ? 'pictoritmo' : names[page] + ' · pictoritmo';
     if (modal === project) {
       if (!project.open) project.showModal();
       readingBody.scrollTop = positions.get(state.key) ?? 0;

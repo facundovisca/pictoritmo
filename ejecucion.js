@@ -31,7 +31,7 @@ const controlesPintura = (() => {
     const state = stopped ? 'Ejecución detenida' : D >= 5 ? 'Obra terminada'
       : stage() + (paused ? ' · En pausa' : '');
     if (phase.textContent !== state) phase.textContent = state;
-    const title = 'Pictoritmo · ' + state;
+    const title = 'pictoritmo · ' + state;
     if (!app.hidden && !byId('archive').open && document.title !== title) document.title = title;
     app.classList.toggle('stopped', stopped);
     const label = paused ? 'Continuar' : 'Pausar';
