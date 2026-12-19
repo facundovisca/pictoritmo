@@ -47,7 +47,7 @@ body.immersive #app #exitImm{
 #welcome button:hover,#welcome a:hover{color:#90432a}
 #welcome small,#project small{font:11px/1.6 system-ui;letter-spacing:.13em;text-transform:uppercase;color:#85432e}
 .cover{min-height:calc(100svh - 76px);display:grid;grid-template-columns:44% 56%;align-items:center;padding:5vh 0}
-#welcome h1{font:normal clamp(64px,8.8vw,165px)/.9 Georgia;letter-spacing:-.064em;margin:30px 0}
+#welcome h1{font:normal min(7.8vw,165px)/.9 Georgia;letter-spacing:-.064em;margin:30px 0}
 #welcome p{margin:20px 0;color:#514b44;font:17px/1.55 system-ui;max-width:38ch;text-wrap:pretty}
 #welcome .title p{width:90%}
 #welcome :is(#enter,#again){background:#24221f;color:#f0ede5;padding:15px 21px;border-radius:2px;margin-top:12px;transition:background .2s}
@@ -161,7 +161,7 @@ body:has(#project[open]){overflow:hidden}
 #welcome nav a:first-child{width:calc(100% - 60px)}
 #welcome nav a{white-space:nowrap}
 .cover{display:flex;flex-direction:column;align-items:stretch;gap:32px;min-height:auto;padding:44px 0}
-#welcome h1{font-size:18vw;margin:20px 0}
+#welcome h1{font-size:16vw;margin:20px 0}
 #welcome p{font-size:15px}
 .cover img{height:min(112.5vw,62svh)}
 .cover figcaption{gap:6px;font-size:12px}
