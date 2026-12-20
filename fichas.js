@@ -36,6 +36,12 @@ const fichas = (() => {
     }
     add('Dimensiones', work.size);
     add('Semilla', work.seed);
+    add('Versión', work.version || 'Versión anterior');
+    if (work.image && work.id != null) {
+      const ficha = document.createDocumentFragment();
+      ficha.append(info, colectivo.control(work));
+      return ficha;
+    }
     return info;
   }
 

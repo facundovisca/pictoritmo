@@ -320,6 +320,7 @@
   <a href="#obras">Obras</a>
   <a href="#taller" id="workshopLink">Taller</a>
   <a href="#archivo" id="personal" aria-haspopup="dialog">Archivo personal</a>
+  <a href="#colectivo" id="verColectivo" aria-haspopup="dialog">Archivo colectivo</a>
   <a href="#acerca-de-la-obra" id="about" aria-haspopup="dialog" aria-controls="project">Acerca de la obra</a>
 </nav>
 <div id="exhibition">
@@ -364,7 +365,7 @@
 </section>
 </section><div class="end"><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
   <footer class="exhibitFooter">
-    <div><strong>pictoritmo.</strong><br>Investigación pictórica algorítmica.</div>
+    <div><strong>pictoritmo.</strong> <small id="versionPictoritmo">v1.0.0</small><br>Investigación pictórica algorítmica.</div>
     <div>Facundo Visca / Buenos Aires / 2026.
       <div class="artistLinks">
         <a href="https://www.instagram.com/facuvisca/" target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -537,6 +538,7 @@
             </button>
           </div>
           <div id="rating" hidden>
+            <div id="publicarResultado" hidden></div>
             <details id="result"><summary>Ficha pictórica</summary><p></p></details>
             <button id="fresh">Nueva obra</button><span>Valoración</span>
             <div id="vote" class="actions"></div>
@@ -602,6 +604,7 @@
     </dialog>
     <dialog id="archive" aria-labelledby="archiveTitle">
       <div class="actions"><h2 id="archiveTitle">Archivo personal</h2>
+        <button id="abrirColectivo">Archivo colectivo</button>
         <button id="closeArchive" autofocus>Cerrar</button></div>
       <div id="emptyArchive" hidden>
         <h3>Tu primera interpretación</h3>
@@ -613,7 +616,7 @@
         <p>Elegí un motivo y recorré sus interpretaciones, de la más reciente a la más antigua. ¿Cómo cambia el gesto de una obra a otra?</p>
         <p>Podés valorar una obra entera o detenerte en un rasgo. En Realismo e Impresionismo, tus elecciones pueden orientar nuevas pinceladas. En Acuarela y Carbonilla, quedan registradas sin modificar los trazos.</p>
       </section>
-      <p id="storageNote">Este navegador guarda una miniatura, la ficha y tus valoraciones. Para conservar la obra completa, descargá el PNG con "Guardar obra" en el taller antes de comenzar otra pintura o cerrar la página.</p>
+      <p id="storageNote">Este navegador guarda una miniatura, la ficha y tus valoraciones. Si hay espacio, guarda también una copia comprimida para la galería. Para conservar el original, descargá el PNG con "Guardar obra" antes de comenzar otra pintura o cerrar la página.</p>
       <div class="actions" id="archiveFilters" hidden>
         <select id="technique" aria-label="Filtrar por lenguaje"><option value="">Todos los lenguajes</option><option>Realismo</option><option>Impresionismo</option><option>Acuarela</option><option>Carbonilla</option></select><select id="filter" aria-label="Filtrar por valoración">
           <option value="all">Todas las obras</option>
@@ -680,6 +683,29 @@
     </form>
   </dialog>
   <script src="ejecucion.js"></script>
+  <dialog id="colectivo" aria-labelledby="tituloColectivo">
+    <header><h2 id="tituloColectivo">Archivo colectivo</h2><button autofocus>Cerrar</button></header>
+    <p>Obras compartidas por quienes pasaron por el taller. Para publicar, elegí una pintura en tu Archivo personal.</p>
+    <div id="mosaico"></div>
+    <p role="status"></p><button id="masObras">Ver más</button>
+  </dialog>
+  <dialog id="visorColectivo" aria-label="Visor del archivo colectivo">
+    <div class="barraVisor"><span aria-live="polite"></span>
+      <button id="verFicha" aria-expanded="false" aria-controls="datosVisor">Ficha</button>
+      <button id="salirVisor" autofocus>Cerrar ×</button>
+    </div>
+    <div id="marcoVisor" tabindex="0" aria-label="Pintura ampliada"><img alt=""></div>
+    <dl id="datosVisor" hidden></dl>
+    <div class="barraVisor">
+      <button id="anteriorVisor" aria-label="Obra anterior">←</button>
+      <button id="menosVisor" aria-label="Alejar">−</button>
+      <button id="ajusteVisor" aria-label="Restablecer zoom">100%</button>
+      <button id="masVisor" aria-label="Acercar">+</button>
+      <button id="siguienteVisor" aria-label="Obra siguiente">→</button>
+    </div>
+  </dialog>
+  <script src="visor.js"></script>
+  <script src="colectivo.js"></script>
   <script src="fichas.js"></script>
   <script src="taller.min.js"></script>
   <script src="referencias.js"></script>

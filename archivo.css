@@ -70,3 +70,24 @@
 #vote .fineRating {width:280px}
 #vote .fineRating summary {text-align:center}
 #gallery .actions {min-width:0}
+#welcome nav {flex-wrap:wrap}
+#colectivo {width:min(1100px,94vw);max-height:90dvh;background:#f0ede5;color:#292621;padding:clamp(16px,4vw,48px);border:0}
+#colectivo::backdrop {background:#151411cd}
+#colectivo header {position:sticky;top:0;background:#f0ede5;justify-content:space-between;padding:10px 0;border-bottom:1px solid #bbb4a9}
+#colectivo h2 {font:normal clamp(24px,4vw,40px) Georgia;margin:0}
+#colectivo button {background:#28251f;color:#fffaf1;padding:10px 15px;border:0;cursor:pointer}
+#mosaico {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:28px 18px;margin:30px 0}
+#mosaico img {width:100%;height:250px;background:#e4dfd5;object-fit:contain}
+#mosaico p {overflow-wrap:anywhere;font:18px/1.4 Georgia}
+#visorColectivo {width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#121210;color:#faf6ee}
+#visorColectivo[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#visorColectivo .barraVisor {display:flex;align-items:center;justify-content:center;gap:6px;padding:10px}
+#visorColectivo span {flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:18px Georgia}
+#visorColectivo button {padding:8px;min-width:42px;min-height:42px;background:#252521;color:inherit;border:1px solid #524e45;cursor:pointer}
+#visorColectivo button:disabled {opacity:.4}
+#visorColectivo button:is(:hover,[aria-expanded=true]) {background:#464239}
+#marcoVisor {overflow:auto;overscroll-behavior:contain;min-width:0;min-height:0}
+#marcoVisor img {display:block;object-fit:contain;max-width:none;max-height:none;user-select:none}
+#datosVisor {position:absolute;right:10px;top:64px;max-height:calc(100% - 134px);margin:0;overflow:auto;background:#20201ef5;padding:18px;width:min(300px,80vw);box-sizing:border-box}
+#datosVisor dt {color:#cfc5b2;font:13px system-ui}
+#datosVisor dd {margin:4px 0 14px;font:19px Georgia;overflow-wrap:anywhere}
