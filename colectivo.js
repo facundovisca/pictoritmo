@@ -158,33 +158,38 @@ const colectivo = (() => {
   const latest = document.getElementById('ultimasObras');
   const plates = document.getElementById('laminasInicio');
   const notice = latest.querySelector('[role=status]');
-  const retry = latest.querySelector('button');
+  const retry = latest.querySelector(':scope > button');
   let previewStarted = false;
   let revision = 0;
 
-  async function preview() {
+  async function preview(before) {
+    if (!before) carruseles.inicio.reiniciar();
     previewStarted = true;
     const current = ++revision;
     retry.hidden = true;
     notice.textContent = 'Cargando las últimas obras…';
     try {
-      const {obras} = await call('');
+      const {obras,antes} = await call(before ? '?antes='+before : '');
       if (current !== revision) return;
-      const cards = obras.slice(0,4).map(item => card(item,null,() => {
-        if (current !== revision) return;
+      const cards = obras.map(item => card(item,null,() => {
+        if (!cards[0]?.isConnected) return;
         notice.textContent = 'No se pudieron cargar todas las imágenes.';
         retry.hidden = false;
+        retry.onclick = () => preview();
       }));
-      plates.replaceChildren(...cards);
-      notice.textContent = cards.length ? '' :
+      if (!before) plates.replaceChildren();
+      plates.append(...cards);
+      notice.textContent = plates.childElementCount ? '' :
         'El archivo colectivo está comenzando a construirse. Compartí tu primera interpretación.';
+      if (antes) carruseles.inicio.alAcercarse(()=>preview(antes));
     } catch {
       if (current !== revision) return;
       notice.textContent = 'No se pudo consultar el archivo colectivo. Revisá tu conexión e intentá nuevamente.';
       retry.hidden = false;
+      retry.onclick = () => preview(before);
     }
   }
-  retry.onclick = preview;
+  retry.onclick = () => preview();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
@@ -193,7 +198,7 @@ const colectivo = (() => {
     }, {rootMargin:'500px 0px'});
     observer.observe(latest.parentElement);
   } else {
-    window.addEventListener('load',preview,{once:true});
+    window.addEventListener('load',()=>preview(),{once:true});
   }
 
   async function load(before) {
@@ -211,9 +216,7 @@ const colectivo = (() => {
       } catch { /* La consulta pública funciona sin almacenamiento local. */ }
       grid.append(...obras.map(item=>card(item,keys)));
       status.textContent = grid.childElementCount ? '' : 'El archivo colectivo está comenzando a construirse. Compartí tu primera interpretación.';
-      more.textContent = 'Ver más';
-      more.hidden = !antes;
-      more.onclick = ()=>load(antes);
+      if (antes) carruseles.colectivo.alAcercarse(()=>load(antes));
     } catch {
       if (generation !== current) return;
       status.textContent = 'No se pudo abrir el archivo colectivo.';
@@ -225,6 +228,7 @@ const colectivo = (() => {
 
   function open(event) {
     event.preventDefault();
+    carruseles.colectivo.reiniciar();
     grid.replaceChildren();
     panel.showModal();
     load();
