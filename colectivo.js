@@ -9,7 +9,8 @@ const colectivo = (() => {
 
   async function call(path, method='GET', token, body) {
     const response = await fetch(api + path, {
-      method, body, headers: token ? {Authorization:'Bearer ' + token} : {}
+      method, body, headers: token ? {Authorization:'Bearer ' + token} : {},
+      signal: method === 'GET' ? AbortSignal.timeout?.(15000) : undefined
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Error del servidor');
@@ -47,10 +48,17 @@ const colectivo = (() => {
   }
 
   function control(work, key=prefix + work?.id) {
+    const box = document.createElement('div');
+    box.className = 'estadoPublicacion';
+    const label = document.createElement('small');
+    label.textContent = 'Publicada en el Archivo colectivo';
     const button = document.createElement('button');
+    box.append(button,label);
     button.type = 'button';
     const refresh = () => {
-      button.textContent = read(key)?.id ? 'Retirar del Archivo colectivo' : 'Publicar en el Archivo colectivo';
+      const published = !!read(key)?.id;
+      button.textContent = published ? 'Gestionar publicación' : 'Publicar obra';
+      label.hidden = !published;
     };
     refresh();
     button.addEventListener('actualizar',refresh);
@@ -60,7 +68,11 @@ const colectivo = (() => {
       try {
         const saved = read(key);
         if (saved?.id) {
-          if (!confirm('¿Retirar esta obra de la galería pública? Tu archivo personal se conserva.')) return;
+          const dialog = document.getElementById('gestionPublica');
+          dialog.returnValue = '';
+          const decision = new Promise(resolve => dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
+          dialog.showModal();
+          if (await decision !== 'retirar') return;
           await call('/'+saved.id,'DELETE',saved.token);
           localStorage.removeItem(key);
           document.getElementById('publicada-'+saved.id)?.remove();
@@ -68,7 +80,7 @@ const colectivo = (() => {
           if (!grid.childElementCount && more.hidden) status.textContent = 'Todavía no hay obras.';
         } else if (work) {
           const copia = work.copiaGaleria ? 'una copia comprimida' : 'la miniatura';
-          const name = prompt('Vas a compartir públicamente '+copia+' de la pintura y su ficha técnica. Publicá solo si tenés permiso. Para retirarla necesitás este navegador y sus datos. Borrar la copia local no retira la publicación.\n\nSeudónimo opcional. Aceptar para publicar o Cancelar para volver.','');
+          const name = prompt('En el Archivo colectivo serán visibles públicamente '+copia+' de la pintura y su ficha técnica. Publicá solo si tenés permiso. Para retirarla necesitás este navegador y sus datos. Borrar la copia local no retira la publicación.\n\nSeudónimo opcional. Aceptar para publicar o Cancelar para volver.','');
           if (name === null) return;
           const token = saved?.token || Array.from(crypto.getRandomValues(new Uint8Array(32)),
             n=>n.toString(16).padStart(2,'0')).join('');
@@ -94,7 +106,7 @@ const colectivo = (() => {
         document.querySelectorAll('.publicacion').forEach(b=>b.dispatchEvent(new Event('actualizar')));
       }
     };
-    return button;
+    return box;
   }
 
   function card(item,keys,onError) {
@@ -122,6 +134,23 @@ const colectivo = (() => {
     caption.textContent = [item.autor,item.tecnica,item.paleta,item.version || 'Versión anterior',
       new Date(item.fecha_publicacion.replace(' ','T')+'Z').toLocaleDateString('es-AR')].filter(Boolean).join(' · ');
     article.append(link,caption);
+    if (keys) {
+      const actions = document.createElement('div');
+      actions.className = 'accionesPublicas';
+      const ficha = document.createElement('button');
+      ficha.textContent = 'Ficha pictórica';
+      ficha.onclick = () => visorColectivo.abrir(link,true);
+      const share = document.createElement('button');
+      share.textContent = 'Copiar enlace a la imagen';
+      share.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(link.href);
+          share.textContent = 'Enlace copiado';
+        } catch { prompt('Copiá el enlace público de la imagen',link.href); }
+      };
+      actions.append(ficha,share);
+      article.append(actions);
+    }
     if (keys?.has(item.id)) article.append(control(null,keys.get(item.id)));
     return article;
   }
@@ -181,7 +210,7 @@ const colectivo = (() => {
         }
       } catch { /* La consulta pública funciona sin almacenamiento local. */ }
       grid.append(...obras.map(item=>card(item,keys)));
-      status.textContent = grid.childElementCount ? '' : 'Todavía no hay obras.';
+      status.textContent = grid.childElementCount ? '' : 'El archivo colectivo está comenzando a construirse. Compartí tu primera interpretación.';
       more.textContent = 'Ver más';
       more.hidden = !antes;
       more.onclick = ()=>load(antes);

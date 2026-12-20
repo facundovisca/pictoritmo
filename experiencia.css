@@ -1,0 +1,71 @@
+/* Inicio */
+#welcome .archivoInicio {grid-template-columns: minmax(0,1fr) minmax(0,1fr);column-gap:6vw}
+.archivoInicio>small {grid-column:1/-1;margin-bottom:24px}
+.archivoInicio>div:first-of-type {display:contents}
+.archivoInicio h2 {grid-row:2/5;align-self:start;font-size:clamp(42px,5.6vw,94px)}
+#welcome .archivoInicio>div:first-of-type>p:first-of-type {margin:0 0 12px;max-width:56ch;font-size:clamp(16px,1.35vw,21px)}
+#welcome .archivoInicio .explorar {justify-self:start;align-self:start}
+#welcome .archivoInicio .notaArchivo {grid-column:2}
+#ultimasObras>p:empty {display:none}
+#welcome #ultimasObras>p {text-align:center;margin:auto}
+#ultimasObras>button {margin:8px auto}
+#ultimasObras>button:not([hidden]) {display:block}
+@media(max-width:760px){
+  .archivoInicio h2 {font-size:clamp(36px,8vw,52px);margin-bottom:20px}
+}
+/* Obra terminada */
+#app #rating:not([hidden]) {order:3;display:block;border-top:1px solid var(--line);padding-top:10px;max-height:34dvh;text-align:center}
+#app #view:has(#rating:not([hidden])) .toolbar {gap:4px 14px;flex-wrap:wrap}
+#app #view:has(#rating:not([hidden])) .toolbar button {background:transparent;color:var(--muted);border:0;padding:5px;font-size:13px}
+#app #view .toolbar button:is(:hover,[aria-pressed=true]) {color:var(--ivory);text-decoration:underline}
+#decisiones {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:start;max-width:840px;margin:auto}
+#app #decisiones button {width:100%;min-height:42px;padding:8px 5px;background:#ece6da;color:#25231e;border:1px solid transparent}
+#app #decisiones button:hover {background:#dbccba}
+#app #decisiones #fresh {background:transparent;color:var(--ivory);width:auto;margin-left:20px;border-color:var(--line);padding-inline:14px}
+#app #decisiones #fresh:hover {border-color:currentColor}
+#receipt,.estadoPublicacion small:not([hidden]) {display:block;margin:6px 0;font:12px/1.35 system-ui}
+@media(max-width:720px){
+  #decisiones {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #app #decisiones button {font-size:12px;min-height:48px;overflow-wrap:anywhere}
+  #app #decisiones #fresh {grid-column:1/-1;justify-self:center;min-height:32px;margin:0;border:none;text-decoration:underline;text-underline-offset:4px}
+  #app #view:has(#rating:not([hidden])) .toolbar {gap:2px}
+  #app #view:has(#rating:not([hidden])) .toolbar button {font-size:12px}
+  #app #rating:not([hidden]) {padding-top:5px}
+}
+/* Fichas, valoraciones y archivo */
+#visorColectivo[open] {display:block}
+#salaVisor {display:grid;width:100%;height:100%;grid-template-rows:auto minmax(0,1fr) auto;background:#121210}
+#salaVisor.exposicion {position:relative;display:block}
+.exposicion #marcoVisor {height:100%}
+.exposicion .barraVisor {position:absolute;inset:0 0 auto;z-index:1;opacity:0;transition:opacity .25s;background:#121210cc}
+.exposicion .barraVisor:last-child {inset:auto 0 0}
+.exposicion .barraVisor:is(:hover,:focus-within) {opacity:1}
+.exposicion #datosVisor {z-index:2}
+@media(hover:none){.exposicion .barraVisor {opacity:.85}}
+.papel {box-sizing:border-box;width:min(450px,94vw);max-height:90dvh;padding:clamp(16px,4vw,30px);background:#f0ede5;color:#24221f;border:none;--ivory:#24221f;--muted:#575048}
+.papel::backdrop,#copiaPersonal::backdrop {background:#121210cc}
+.papel h2 {font:normal 30px/1.1 Georgia;margin:0 0 16px}
+.papel p {font:16px/1.5 system-ui}
+.papel button {background:transparent;color:inherit;border:1px solid #aea494}
+.papel form {margin-top:20px}
+.papel form button:first-child,.papel button[aria-pressed=true] {background:#24221f;color:#fff}
+.papel .fineRating button[aria-pressed=true] {color:#211f1c}
+.papel .fineRating button[aria-pressed=true]:nth-child(3){color:white}
+#valoracion #vote {justify-content:start;width:100%}
+#estadoValor,.estadoPersonal {font-size:14px;color:#665747}
+#gallery article {min-width:0}
+#gallery article>button {border:0;padding:0;text-align:left;cursor:zoom-in}
+#gallery article>button img {display:block;margin-bottom:7px}
+#gallery article>details>summary {padding:5px 0;font-size:15px}
+#gallery article>details[open]>summary {margin-bottom:10px}
+#gallery article>details>button,#gallery .estadoPublicacion {margin:5px 0}
+#gallery .eliminarLocal {color:#85391f}
+#gallery .actions {margin-top:10px}
+#copiaPersonal {width:96vw;height:94dvh;background:#181715;border:0}
+#copiaPersonal form {text-align:right}
+#copiaPersonal img {display:block;width:100%;height:calc(100% - 50px);object-fit:contain}
+#mosaico .accionesPublicas {display:flex;gap:8px 16px;flex-wrap:wrap}
+#colectivo #mosaico button {background:transparent;color:#514b44;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#mosaico .estadoPublicacion {margin-top:12px;border-top:1px solid #cec7bb}
+#colectivo #mosaico .publicacion {text-decoration:none}
+body.immersive #app #rating:not([hidden]) {display:none}

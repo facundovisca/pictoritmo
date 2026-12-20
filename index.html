@@ -311,7 +311,8 @@
       }
     </style>
     <link rel="stylesheet" href="taller.css">
-  <link rel="stylesheet" href="edicion.css"></head>
+  <link rel="stylesheet" href="edicion.css?v=1.1.0">
+  <link rel="stylesheet" href="experiencia.css?v=1.1.0"></head>
   <body>
     <section id="welcome">
 <nav aria-label="Navegación principal">
@@ -382,12 +383,12 @@
   </div>
   <div id="ultimasObras">
     <div id="laminasInicio" aria-label="Últimas obras publicadas" role="group"></div>
-    <p role="status"></p>
+    <p role="status">Cargando las últimas obras…</p>
     <button hidden>Reintentar</button>
   </div>
 </section>
   <footer class="exhibitFooter">
-    <div><strong>pictoritmo.</strong> <small id="versionPictoritmo">v1.0.0</small><br>Aplicación pictórica algorítmica.</div>
+    <div><strong>pictoritmo.</strong> <small id="versionPictoritmo">v1.1.0</small><br>Aplicación pictórica algorítmica.</div>
     <div>Facundo Visca / Buenos Aires / 2026.
       <div class="artistLinks">
         <a href="https://www.instagram.com/facuvisca/" target="_blank" rel="noopener noreferrer">Instagram</a>
@@ -527,11 +528,11 @@
               <summary>Ajustes de memoria</summary>
               <label for="learningMode">Próxima interpretación</label>
               <select id="learningMode" aria-describedby="memoryModeHelp">
-                <option value="active">Aprender con cada voto</option>
+                <option value="active">Aprender con cada valoración</option>
                 <option value="frozen">Pausar aprendizaje</option>
                 <option value="original">Sin preferencias previas</option>
               </select>
-              <small id="memoryModeHelp">Al pausar, se mantienen las preferencias actuales. Los votos nuevos se incorporan al reanudar. "Sin preferencias previas" permite pintar sin su influencia y conserva el historial.</small>
+              <small id="memoryModeHelp">Al pausar, se mantienen las preferencias actuales. Las nuevas valoraciones se incorporan al reanudar. "Sin preferencias previas" permite pintar sin su influencia y conserva el historial.</small>
               <div id="preferences"></div>
               <button id="exportMemory">Exportar memoria</button>
               <button id="importMemory">Importar memoria</button>
@@ -560,10 +561,12 @@
             </button>
           </div>
           <div id="rating" hidden>
-            <div id="publicarResultado" hidden></div>
-            <details id="result"><summary>Ficha pictórica</summary><p></p></details>
-            <button id="fresh">Nueva obra</button><span>Valoración</span>
-            <div id="vote" class="actions"></div>
+            <div id="decisiones">
+              <button id="valorar" aria-haspopup="dialog" disabled>Valorar interpretación</button>
+              <div id="descargaFinal"></div>
+              <div id="publicarResultado" hidden></div>
+              <button id="fresh">Nueva obra</button>
+            </div>
             <small id="receipt" role="status"></small>
           </div>
           <div class="progress-row">
@@ -574,11 +577,11 @@
             <div id="tempoSlot"></div>
             <button id="stopPainting" aria-haspopup="dialog">Detener</button>
             <button id="loupe" disabled aria-pressed="false" title="Mové el puntero o arrastrá sobre la imagen. Usá las flechas para recorrerla.">
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M5 8h6M8 5v6"/></svg> Lupa
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M5 8h6M8 5v6"/></svg> Ampliar
             </button>
-            <select id="magnification" aria-label="Aumento de la lupa" hidden><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option></select>
+            <select id="magnification" aria-label="Nivel de ampliación" hidden><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option></select>
             <button id="compare" disabled>Ver referencia</button
-            ><button id="export" disabled>Guardar obra</button>
+            ><button id="consultarFicha" hidden aria-haspopup="dialog">Ficha pictórica</button><button id="export" disabled>Descargar obra</button>
           </div>
         </main>
       </div>
@@ -586,9 +589,34 @@
         <span>Facundo Visca / 2026</span><span>Óleo, carbonilla y acuarela · Edición 18 · Materia y gesto</span>
       </footer>
     </section>
+    <dialog id="valoracion" class="papel" aria-labelledby="tituloValor">
+      <h2 id="tituloValor">Valorar interpretación</h2>
+      <p>Tu valoración es personal y se conserva en este navegador.</p>
+      <div id="vote" class="actions"></div>
+      <p id="estadoValor" role="status"></p>
+      <form method="dialog"><button>Cerrar</button></form>
+    </dialog>
+    <dialog id="fichaFinal" class="papel" aria-label="Ficha pictórica">
+      <div id="result"><h2>Ficha pictórica</h2><p></p></div>
+      <form method="dialog"><button>Cerrar</button></form>
+    </dialog>
+    <dialog id="continuar" class="papel" aria-label="Nueva obra">
+      <h2>¿Comenzar otra obra?</h2>
+      <p>Al cambiar de obra perdés la posibilidad de exportar este lienzo y reproducir sus pinceladas en alta resolución. El Archivo personal solo conserva copias comprimidas.</p>
+      <form method="dialog" class="actions">
+        <button value="descargar" autofocus>Descargar obra</button>
+        <button value="seguir">Continuar</button><button value="cancelar">Cancelar</button>
+      </form>
+    </dialog>
+    <dialog id="copiaPersonal" aria-label="Pintura archivada"><form method="dialog"><button>Cerrar ×</button></form><img alt="Pintura archivada"></dialog>
+    <dialog id="gestionPublica" class="papel" aria-label="Gestionar publicación">
+      <h2>Gestionar publicación</h2>
+      <p>Al retirarla dejará de verse en el Archivo colectivo. Se conserva la copia del Archivo personal si aún la tenés.</p>
+      <form method="dialog" class="actions"><button value="cancelar" autofocus>Cancelar</button><button value="retirar">Retirar del Archivo colectivo</button></form>
+    </dialog>
     <dialog id="printDialog" aria-labelledby="printTitle">
       <div class="eyebrow">Exportación · PNG</div>
-      <h2 id="printTitle">Guardar obra</h2>
+      <h2 id="printTitle">Descargar obra</h2>
       <label for="printScale">Resolución</label>
       <select id="printScale"></select>
       <p id="printInfo"></p>
@@ -638,12 +666,12 @@
         <p>Elegí un motivo y recorré sus interpretaciones, de la más reciente a la más antigua. ¿Cómo cambia el gesto de una obra a otra?</p>
         <p>Podés valorar una obra entera o detenerte en un rasgo. En Realismo e Impresionismo, tus elecciones pueden orientar nuevas pinceladas. En Acuarela y Carbonilla, quedan registradas sin modificar los trazos.</p>
       </section>
-      <p id="storageNote">Este navegador guarda una miniatura, la ficha y tus valoraciones. Si hay espacio, guarda también una copia comprimida para la galería. Para conservar el original, descargá el PNG con "Guardar obra" antes de comenzar otra pintura o cerrar la página.</p>
+      <p id="storageNote">El Archivo personal se conserva localmente en este navegador. Guarda una miniatura, la ficha y tus valoraciones. Si hay espacio, guarda también una copia comprimida para la galería. Para conservar el original, descargá el PNG con "Descargar obra" antes de comenzar otra pintura o cerrar la página.</p>
       <div class="actions" id="archiveFilters" hidden>
         <select id="technique" aria-label="Filtrar por lenguaje"><option value="">Todos los lenguajes</option><option>Realismo</option><option>Impresionismo</option><option>Acuarela</option><option>Carbonilla</option></select><select id="filter" aria-label="Filtrar por valoración">
           <option value="all">Todas las obras</option>
-          <option value="1">Me gusta</option>
-          <option value="-1">No me gusta</option>
+          <option value="1">Satisfactoria</option>
+          <option value="-1">Poco satisfactoria</option>
           <option value="details">Con valoración detallada</option>
           <option value="0">Sin valorar</option>
         </select>
@@ -712,7 +740,9 @@
     <p role="status"></p><button id="masObras">Ver más</button>
   </dialog>
   <dialog id="visorColectivo" aria-label="Visor del archivo colectivo">
+    <div id="salaVisor">
     <div class="barraVisor"><span aria-live="polite"></span>
+      <button id="pantallaVisor" hidden aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
       <button id="verFicha" aria-expanded="false" aria-controls="datosVisor">Ficha</button>
       <button id="salirVisor" autofocus>Cerrar ×</button>
     </div>
@@ -725,16 +755,18 @@
       <button id="masVisor" aria-label="Acercar">+</button>
       <button id="siguienteVisor" aria-label="Obra siguiente">→</button>
     </div>
+    </div>
   </dialog>
-  <script src="visor.js"></script>
-  <script src="colectivo.js"></script>
-  <script src="fichas.js"></script>
-  <script src="taller.min.js"></script>
+  <script src="visor.js?v=1.1.0"></script>
+  <script src="experiencia.js?v=1.1.0"></script>
+  <script src="colectivo.js?v=1.1.0"></script>
+  <script src="fichas.js?v=1.1.0"></script>
+  <script src="taller.min.js?v=1.1.0"></script>
   <script src="referencias.js"></script>
   <script src="inmersion.js"></script>
   <script src="paletas.js"></script>
-  <script src="memoria.js"></script>
+  <script src="memoria.js?v=1.1.0"></script>
   <script src="galeria.js"></script>
-  <script src="navegacion.js"></script></body>
+  <script src="navegacion.js?v=1.1.0"></script></body>
 </html>
 

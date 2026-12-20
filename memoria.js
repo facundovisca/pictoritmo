@@ -12,7 +12,7 @@
     } else if (mode.value === 'original') {
       text.textContent = 'La próxima pintura se hará sin la influencia de valoraciones previas. El historial se conserva.';
     } else if (mode.value === 'frozen') {
-      text.textContent = 'El aprendizaje está en pausa. Las preferencias acumuladas siguen orientando el gesto. Los votos nuevos se tendrán en cuenta al reanudar.';
+      text.textContent = 'El aprendizaje está en pausa. Las preferencias acumuladas siguen orientando el gesto. Las nuevas valoraciones se tendrán en cuenta al reanudar.';
     } else {
       text.textContent = 'En ' + style + ', las preferencias acumuladas pueden orientar la escala y el gesto de futuras pinceladas. Cada ejecución deja espacio para experimentar.';
     }

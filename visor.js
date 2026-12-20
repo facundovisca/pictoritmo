@@ -61,6 +61,30 @@ const visorColectivo = (() => {
     get('verFicha').setAttribute('aria-expanded',String(!info.hidden));
   }
   get('verFicha').onclick = toggleInfo;
+  const fullscreen = get('pantallaVisor');
+  const room = get('salaVisor');
+  fullscreen.hidden = false;
+  function exhibit(on) {
+    room.classList.toggle('exposicion',on);
+    fullscreen.title = on ? 'Salir del modo expositivo' : 'Modo expositivo';
+    fullscreen.setAttribute('aria-label',fullscreen.title);
+    fullscreen.setAttribute('aria-pressed',String(on));
+    if (on && !info.hidden) toggleInfo();
+    zoom(0);
+  }
+  fullscreen.onclick = async () => {
+    const active = !room.classList.contains('exposicion');
+    exhibit(active);
+    if (active && document.fullscreenEnabled && !document.fullscreenElement) {
+      // El visor sigue ocupando la ventana si el navegador deniega la pantalla completa.
+      await room.requestFullscreen().catch(()=>{});
+    } else if (!active && document.fullscreenElement === room) {
+      await document.exitFullscreen().catch(()=>{});
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && dialog.open) exhibit(false);
+  });
   get('salirVisor').onclick = () => dialog.close();
   get('masVisor').onclick = () => zoom(level+1);
   get('menosVisor').onclick = () => zoom(level-1);
@@ -90,13 +114,17 @@ const visorColectivo = (() => {
   };
   frame.onlostpointercapture = () => { drag = null; };
   dialog.onclose = () => {
+    if (document.fullscreenElement === room) document.exitFullscreen().catch(()=>{});
+    room.classList.remove('exposicion');
     if (!info.hidden) toggleInfo();
     image.removeAttribute('src');
     links = [];
   };
-  return {abrir(link) {
+  return {abrir(link,withInfo=false) {
     links = Array.from(link.closest('#mosaico, #laminasInicio').querySelectorAll('a[data-obra]'));
     dialog.showModal();
+    exhibit(false);
     show(links.indexOf(link));
+    if (withInfo) toggleInfo();
   }};
 })();
