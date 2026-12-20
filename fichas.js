@@ -59,17 +59,8 @@ const fichas = (() => {
     const url = () => full ? URL.createObjectURL(work.copiaGaleria) : work.image;
     const manage = menu('Gestionar obra');
     if (work.image) {
-      const enlarge = action('Ampliar',() => {
-        const dialog = byId('copiaPersonal');
-        const img = dialog.querySelector('img');
-        const src = url();
-        img.src = src;
-        dialog.onclose = () => {
-          img.removeAttribute('src');
-          if (full) URL.revokeObjectURL(src);
-        };
-        dialog.showModal();
-      });
+      const enlarge = action('Ampliar',() => visorColectivo.abrir(enlarge));
+      visorColectivo.registrar(enlarge,work);
       enlarge.prepend(image);
       article.append(enlarge);
       manage.append(action(full ? 'Descargar copia comprimida' : 'Descargar miniatura',() => {

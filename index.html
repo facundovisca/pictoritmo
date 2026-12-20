@@ -312,7 +312,7 @@
     </style>
     <link rel="stylesheet" href="taller.css">
   <link rel="stylesheet" href="edicion.css?v=1.1.0">
-  <link rel="stylesheet" href="experiencia.css?rev=controles">
+  <link rel="stylesheet" href="experiencia.css?rev=visor">
   <link rel="stylesheet" href="carrusel.css?v=1.2.0"></head>
   <body>
     <section id="welcome">
@@ -609,7 +609,6 @@
         <button value="seguir">Continuar</button><button value="cancelar">Cancelar</button>
       </form>
     </dialog>
-    <dialog id="copiaPersonal" aria-label="Pintura archivada"><form method="dialog"><button>Cerrar ×</button></form><img alt="Pintura archivada"></dialog>
     <dialog id="gestionPublica" class="papel" aria-label="Gestionar publicación">
       <h2>Gestionar publicación</h2>
       <p>Al retirarla dejará de verse en el Archivo colectivo. Se conserva la copia del Archivo personal si aún la tenés.</p>
@@ -740,29 +739,31 @@
     <div id="mosaico"></div>
     <p role="status"></p><button id="masObras" hidden>Reintentar</button>
   </dialog>
-  <dialog id="visorColectivo" aria-label="Visor del archivo colectivo">
+  <dialog id="visorColectivo" aria-label="Visor de pinturas">
     <div id="salaVisor">
     <div class="barraVisor"><span aria-live="polite"></span>
       <button id="pantallaVisor" hidden aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
       <button id="verFicha" aria-expanded="false" aria-controls="datosVisor">Ficha</button>
       <button id="salirVisor" autofocus>Cerrar ×</button>
     </div>
-    <div id="marcoVisor" tabindex="0" aria-label="Pintura ampliada"><img alt=""></div>
+    <div id="escenaVisor">
+      <button id="anteriorVisor" class="flechaVisor" aria-label="Obra anterior" aria-keyshortcuts="ArrowLeft"></button>
+      <div id="marcoVisor" tabindex="0" aria-label="Pintura ampliada"></div>
+      <button id="siguienteVisor" class="flechaVisor" aria-label="Obra siguiente" aria-keyshortcuts="ArrowRight"></button>
+    </div>
     <dl id="datosVisor" hidden></dl>
     <div class="barraVisor">
-      <button id="anteriorVisor" aria-label="Obra anterior">←</button>
       <button id="menosVisor" aria-label="Alejar">−</button>
       <button id="ajusteVisor" aria-label="Restablecer zoom">100%</button>
       <button id="masVisor" aria-label="Acercar">+</button>
-      <button id="siguienteVisor" aria-label="Obra siguiente">→</button>
     </div>
     </div>
   </dialog>
-  <script src="visor.js?v=1.1.0"></script>
+  <script src="visor.js?rev=carrusel"></script>
   <script src="experiencia.js?v=1.1.0"></script>
   <script src="carrusel.js?v=1.2.0"></script>
   <script src="colectivo.js?v=1.2.0"></script>
-  <script src="fichas.js?v=1.1.0"></script>
+  <script src="fichas.js?rev=carrusel"></script>
   <script src="taller.min.js?rev=controles"></script>
   <script src="referencias.js"></script>
   <script src="inmersion.js"></script>
