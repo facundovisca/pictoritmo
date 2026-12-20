@@ -17,6 +17,23 @@ const colectivo = (() => {
     return data;
   }
 
+  // Algunos navegadores leen WebP pero devuelven PNG al solicitarlo en toBlob.
+  // Cargar el codificador local de @jsquash/webp 1.5.0 solo en esos dispositivos.
+  let encoder;
+  async function webpLocal() {
+    if (!encoder) {
+      encoder = Promise.all([import('./webp_enc.js'),import('./webp_options.js')])
+        .then(async ([codec,options]) => ({
+          module:await codec.default(), options:options.defaultOptions
+        }));
+    }
+    try { return await encoder; }
+    catch {
+      encoder = null;
+      throw new Error('No se pudo cargar el compresor de imágenes. Revisá la conexión y volvé a intentar.');
+    }
+  }
+
   async function encode(image, edge, limit) {
     const canvas = document.createElement('canvas');
     const width = image.naturalWidth || image.width;
@@ -24,10 +41,22 @@ const colectivo = (() => {
     const scale = Math.min(1, edge / Math.max(width,height));
     canvas.width = Math.max(1,Math.round(width*scale));
     canvas.height = Math.max(1,Math.round(height*scale));
-    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    let pixels;
     for (const quality of [.9,.75,.55,.35]) {
-      const blob = await new Promise(done => canvas.toBlob(done,'image/webp',quality));
-      if (blob?.type === 'image/webp' && blob.size <= limit) return blob;
+      let blob;
+      if (!encoder) {
+        blob = await new Promise(done => canvas.toBlob(done,'image/webp',quality));
+      }
+      if (blob?.type !== 'image/webp' || !blob.size) {
+        const {module,options} = await webpLocal();
+        pixels ??= ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        const bytes = module.encode(pixels,canvas.width,canvas.height,{...options,quality:Math.round(quality*100)});
+        if (!bytes?.length) throw new Error('No se pudo convertir la pintura a WebP.');
+        blob = new Blob([bytes],{type:'image/webp'});
+      }
+      if (blob.size <= limit) return blob;
     }
     if (edge > 240) return encode(canvas,Math.floor(edge*.75),limit);
     throw new Error('No se pudo comprimir la obra.');
