@@ -95,7 +95,7 @@ const visorColectivo = (() => {
     links = [];
   };
   return {abrir(link) {
-    links = Array.from(document.querySelectorAll('#mosaico a[data-obra]'));
+    links = Array.from(link.closest('#mosaico, #laminasInicio').querySelectorAll('a[data-obra]'));
     dialog.showModal();
     show(links.indexOf(link));
   }};

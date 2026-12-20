@@ -64,6 +64,7 @@ const colectivo = (() => {
           await call('/'+saved.id,'DELETE',saved.token);
           localStorage.removeItem(key);
           document.getElementById('publicada-'+saved.id)?.remove();
+          if (previewStarted) preview();
           if (!grid.childElementCount && more.hidden) status.textContent = 'Todavía no hay obras.';
         } else if (work) {
           const copia = work.copiaGaleria ? 'una copia comprimida' : 'la miniatura';
@@ -83,6 +84,7 @@ const colectivo = (() => {
           for (const [field,value] of Object.entries(fields)) form.set(field,value ?? '');
           const {id} = await call('','POST',token,form);
           localStorage.setItem(key,JSON.stringify({id,token}));
+          if (previewStarted) preview();
           alert('Tu obra está publicada en el Archivo colectivo.');
         }
       } catch (error) {
@@ -97,7 +99,7 @@ const colectivo = (() => {
 
   function card(item,keys) {
     const article = document.createElement('article');
-    article.id = 'publicada-'+item.id;
+    if (keys) article.id = 'publicada-'+item.id;
     const link = document.createElement('a');
     link.href = api+'/'+item.id;
     link.dataset.obra = JSON.stringify(item);
@@ -115,8 +117,53 @@ const colectivo = (() => {
     caption.textContent = [item.autor,item.tecnica,item.paleta,item.version || 'Versión anterior',
       new Date(item.fecha_publicacion.replace(' ','T')+'Z').toLocaleDateString('es-AR')].filter(Boolean).join(' · ');
     article.append(link,caption);
-    if (keys.has(item.id)) article.append(control(null,keys.get(item.id)));
+    if (keys?.has(item.id)) article.append(control(null,keys.get(item.id)));
     return article;
+  }
+
+  const latest = document.getElementById('ultimasObras');
+  const plates = document.getElementById('laminasInicio');
+  const notice = latest.querySelector('[role=status]');
+  const retry = latest.querySelector('button');
+  let previewStarted = false;
+  let revision = 0;
+
+  async function preview() {
+    previewStarted = true;
+    const current = ++revision;
+    retry.hidden = true;
+    notice.textContent = 'Cargando las últimas obras…';
+    try {
+      const {obras} = await call('');
+      if (current !== revision) return;
+      const cards = obras.slice(0,4).map(item => {
+        const article = card(item);
+        article.querySelector('img').onerror = () => {
+          if (current !== revision) return;
+          notice.textContent = 'No se pudieron cargar todas las imágenes.';
+          retry.hidden = false;
+        };
+        return article;
+      });
+      plates.replaceChildren(...cards);
+      notice.textContent = cards.length ? '' :
+        'El archivo colectivo está comenzando a construirse. Compartí tu primera interpretación.';
+    } catch {
+      if (current !== revision) return;
+      notice.textContent = 'No se pudo consultar el archivo colectivo. Revisá tu conexión e intentá nuevamente.';
+      retry.hidden = false;
+    }
+  }
+  retry.onclick = preview;
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      preview();
+    }, {rootMargin:'500px 0px'});
+    observer.observe(latest.parentElement);
+  } else {
+    window.addEventListener('load',preview,{once:true});
   }
 
   async function load(before) {
@@ -154,6 +201,7 @@ const colectivo = (() => {
   }
   panel.querySelector('button').onclick = ()=>panel.close();
   document.querySelector('#verColectivo').onclick = open;
+  document.querySelector('#explorarColectivo').onclick = open;
   document.querySelector('#abrirColectivo').onclick = open;
   function resultado(work) {
     const slot = document.getElementById('publicarResultado');

@@ -50,8 +50,8 @@ body.immersive #app #exitImm{
 #welcome h1{font:normal min(7.8vw,165px)/.9 Georgia;letter-spacing:-.064em;margin:30px 0}
 #welcome p{margin:20px 0;color:#514b44;font:17px/1.55 system-ui;max-width:38ch;text-wrap:pretty}
 #welcome .title p{width:90%}
-#welcome :is(#enter,#again){background:#24221f;color:#f0ede5;padding:15px 21px;border-radius:2px;margin-top:12px;transition:background .2s}
-#welcome :is(#enter,#again):hover{background:#89462e}
+#welcome :is(#enter,#again,.explorar){background:#24221f;color:#f0ede5;padding:15px 21px;border-radius:2px;margin-top:12px;transition:background .2s}
+#welcome :is(#enter,#again,.explorar):hover{background:#89462e}
 #enter span{margin-left:30px}
 .cover figure{margin:0}
 .cover img{width:100%;height:69svh;object-fit:contain;display:block}
@@ -73,7 +73,31 @@ body:has(#projectionRoom[open]){overflow:hidden}
 #projectionRoom figcaption{display:flex;justify-content:space-between;font-size:13px;padding-top:12px}
 #projectionRoom :is(button,#frameNumber){background:none;border:0;color:inherit;padding:8px 0}
 #projectionRoom button:hover{color:#efaf94}
-#serie,.end{padding:7vw 0;border-top:1px solid #cec7bb}
+#serie,.end,.archivoInicio{padding:7vw 0;border-top:1px solid #cec7bb}
+.archivoInicio{display:grid;grid-template-columns:23% minmax(0,1fr);column-gap:4vw}
+.archivoInicio>small{padding-top:.8em}
+.archivoInicio h2{font:normal clamp(38px,4.7vw,88px)/1.06 Georgia;letter-spacing:-.045em;margin:0;text-wrap:balance}
+#welcome .archivoInicio p{max-width:63ch}
+#welcome .archivoInicio .explorar{display:inline-block;font:16px system-ui}
+#welcome .archivoInicio .notaArchivo{font:14px/1.5 system-ui;color:#675e55;margin:14px 0 0}
+#ultimasObras{grid-column:1/-1;margin-top:clamp(36px,5vw,90px)}
+#laminasInicio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 2vw}
+#laminasInicio article:only-child{grid-column:2/span 2}
+#welcome #laminasInicio a{display:block;padding:0;cursor:zoom-in}
+#laminasInicio img{display:block;width:100%;height:clamp(200px,24vw,420px);object-fit:contain}
+#welcome #laminasInicio p{font:13px/1.55 system-ui;overflow-wrap:anywhere;border-top:1px solid #cec7bb;padding-top:10px;margin:14px 0 0}
+#welcome #ultimasObras>p{font:italic 21px/1.4 Georgia;max-width:46ch;margin:0}
+#welcome #ultimasObras button{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+  .archivoInicio{display:block}
+  .archivoInicio h2{margin-top:20px}
+  #laminasInicio{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
+  #laminasInicio article:only-child{grid-column:1/-1}
+}
+@media(max-width:480px){
+  #laminasInicio{grid-template-columns:1fr}
+  #laminasInicio img{height:auto;max-height:65vh}
+}
 #serie h2{font:normal clamp(42px,6vw,100px)/1 Georgia;letter-spacing:-.05em;margin:24px 0}
 #serie>p{max-width:63ch}
 .plates{display:grid;grid-template-columns:1fr 1fr;gap:5vw 8vw;margin-top:5vw}
@@ -181,7 +205,7 @@ body:has(#project[open]){overflow:hidden}
 .cover img{height:min(112.5vw,62svh)}
 .cover figcaption{gap:6px;font-size:12px}
 .plates{grid-template-columns:1fr;gap:36px}
-#serie,.end{padding:48px 0}
+#serie,.end,.archivoInicio{padding:48px 0}
 .end{display:block}
 #app #samples{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
 #app #samples button{font-size:12px;padding:2px 2px 4px}
