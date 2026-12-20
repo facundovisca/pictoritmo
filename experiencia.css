@@ -14,23 +14,29 @@
   .archivoInicio h2 {font-size:clamp(36px,8vw,52px);margin-bottom:20px}
 }
 /* Obra terminada */
-#app #rating:not([hidden]) {order:3;display:block;border-top:1px solid var(--line);padding-top:10px;max-height:34dvh;text-align:center}
+#app #view:has(#rating:not([hidden])) {gap:5px}
+#app #rating:not([hidden]) {order:3;display:block;max-height:40dvh;text-align:center;container-type:inline-size}
 #app #view:has(#rating:not([hidden])) .toolbar {gap:4px 14px;flex-wrap:wrap}
 #app #view:has(#rating:not([hidden])) .toolbar button {background:transparent;color:var(--muted);border:0;padding:5px;font-size:13px}
 #app #view .toolbar button:is(:hover,[aria-pressed=true]) {color:var(--ivory);text-decoration:underline}
-#decisiones {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:start;max-width:840px;margin:auto}
-#app #decisiones button {width:100%;min-height:42px;padding:8px 5px;background:#ece6da;color:#25231e;border:1px solid transparent}
-#app #decisiones button:hover {background:#dbccba}
-#app #decisiones #fresh {background:transparent;color:var(--ivory);width:auto;margin-left:20px;border-color:var(--line);padding-inline:14px}
-#app #decisiones #fresh:hover {border-color:currentColor}
-#receipt,.estadoPublicacion small:not([hidden]) {display:block;margin:6px 0;font:12px/1.35 system-ui}
+#decisiones {display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:7px;padding:3px}
+#app #decisiones button {width:auto;padding:7px 11px;font:13px/1.3 system-ui;background:#242321;color:#ded9cf;border:1px solid #45413c;border-radius:3px}
+#app #decisiones #fresh {margin-left:15px;background:transparent;color:#c9bfb3;border-color:var(--line)}
+#app #decisiones :is(button,#fresh):hover {color:var(--ivory);border-color:var(--accent)}
+#receipt,.estadoPublicacion small:not([hidden]) {display:block;margin:4px 0 0;font:12px/1.35 system-ui}
+#decisiones .estadoPublicacion small:not([hidden]) {max-width:17ch;margin-inline:auto}
+@container (max-width:590px){
+  #decisiones {display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:6px 10px;justify-items:center}
+  #app #decisiones button {font-size:12px;padding:6px 9px;min-height:40px}
+  #app #decisiones #fresh {margin-left:6px}
+}
+@media(pointer:coarse){
+  #app #decisiones button {min-height:42px}
+  #app #view:has(#rating:not([hidden])) .toolbar button {min-height:38px}
+}
 @media(max-width:720px){
-  #decisiones {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-  #app #decisiones button {font-size:12px;min-height:48px;overflow-wrap:anywhere}
-  #app #decisiones #fresh {grid-column:1/-1;justify-self:center;min-height:32px;margin:0;border:none;text-decoration:underline;text-underline-offset:4px}
   #app #view:has(#rating:not([hidden])) .toolbar {gap:2px}
   #app #view:has(#rating:not([hidden])) .toolbar button {font-size:12px}
-  #app #rating:not([hidden]) {padding-top:5px}
 }
 /* Fichas, valoraciones y archivo */
 #visorColectivo[open] {display:block}
