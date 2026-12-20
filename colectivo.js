@@ -97,7 +97,7 @@ const colectivo = (() => {
     return button;
   }
 
-  function card(item,keys) {
+  function card(item,keys,onError) {
     const article = document.createElement('article');
     if (keys) article.id = 'publicada-'+item.id;
     const link = document.createElement('a');
@@ -110,7 +110,12 @@ const colectivo = (() => {
     };
     const image = new Image();
     image.loading = 'lazy';
-    image.src = link.href+'/miniatura';
+    image.decoding = 'async';
+    image.addEventListener('error', () => {
+      if (onError) image.addEventListener('error',onError,{once:true});
+      image.src = link.href+'/miniatura';
+    }, {once:true});
+    image.src = link.href;
     image.alt = 'Ampliar obra de '+item.autor;
     link.append(image);
     const caption = document.createElement('p');
@@ -136,15 +141,11 @@ const colectivo = (() => {
     try {
       const {obras} = await call('');
       if (current !== revision) return;
-      const cards = obras.slice(0,4).map(item => {
-        const article = card(item);
-        article.querySelector('img').onerror = () => {
-          if (current !== revision) return;
-          notice.textContent = 'No se pudieron cargar todas las imágenes.';
-          retry.hidden = false;
-        };
-        return article;
-      });
+      const cards = obras.slice(0,4).map(item => card(item,null,() => {
+        if (current !== revision) return;
+        notice.textContent = 'No se pudieron cargar todas las imágenes.';
+        retry.hidden = false;
+      }));
       plates.replaceChildren(...cards);
       notice.textContent = cards.length ? '' :
         'El archivo colectivo está comenzando a construirse. Compartí tu primera interpretación.';
