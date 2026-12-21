@@ -27,39 +27,108 @@ const colectivo = (() => {
           module:await codec.default(), options:options.defaultOptions
         }));
     }
-    try { return await encoder; }
+    let timer;
+    try {
+      return await Promise.race([encoder,new Promise((_,reject)=>{
+        timer = setTimeout(()=>reject(new Error('Tiempo de carga agotado')),8000);
+      })]);
+    }
     catch {
       encoder = null;
       throw new Error('No se pudo cargar el compresor de imágenes. Revisá la conexión y volvé a intentar.');
+    } finally { clearTimeout(timer); }
+  }
+
+  // Último recurso sin WebAssembly ni exportación del navegador. VP8L, RGB
+  // literal, alfa opaco, sin transformaciones. RFC 9649, formato sin pérdidas.
+  function webpRGB({width,height,data}) {
+    const buffer = new Uint8Array(256+width*height*3);
+    const header = new DataView(buffer.buffer);
+    header.setUint32(0,0x52494646); // RIFF
+    header.setUint32(8,0x57454250); // WEBP
+    header.setUint32(12,0x5650384c); // VP8L
+    buffer[20] = 0x2f;
+    header.setUint32(21,(width-1) | ((height-1)<<14),true);
+    let bit = 25*8;
+    function write(value,count) {
+      for (let i=0;i<count;i++,bit++) buffer[bit>>3] |= ((value>>i)&1)<<(bit&7);
     }
+    write(0,3); // Sin transformaciones, caché ni grupos adicionales.
+    for (const symbols of [280,256,256]) {
+      // Árbol canónico de 256 literales de ocho bits. Los 24 códigos
+      // adicionales del canal verde no se usan.
+      write(0,1);
+      write(8,4);
+      for (const n of [17,18,0,1,2,3,4,5,16,6,7,8]) write(n===0||n===8?1:0,3);
+      write(0,1);
+      for (let i=0;i<symbols;i++) write(i<256?1:0,1);
+    }
+    write(5,3); write(255,8); // Alfa constante.
+    write(1,4); // Distancia única.
+    const reverse = new Uint8Array(256);
+    for (let i=1;i<256;i++) reverse[i]=(reverse[i>>1]>>1)|((i&1)<<7);
+    for (let i=0;i<data.length;i+=4) {
+      write(reverse[data[i+1]],8);
+      write(reverse[data[i]],8);
+      write(reverse[data[i+2]],8);
+    }
+    const length = Math.ceil(bit/8);
+    const padded = length+(length%2);
+    header.setUint32(4,padded-8,true);
+    header.setUint32(16,length-20,true);
+    return new Blob([buffer.subarray(0,padded)],{type:'image/webp'});
+  }
+
+  function nativeWebp(canvas,quality) {
+    return new Promise(resolve => {
+      const timer = setTimeout(()=>resolve(null),4000);
+      const done = blob => { clearTimeout(timer); resolve(blob); };
+      try { canvas.toBlob(done,'image/webp',quality); }
+      catch { done(null); }
+    });
   }
 
   async function encode(image, edge, limit) {
     const canvas = document.createElement('canvas');
     const width = image.naturalWidth || image.width;
     const height = image.naturalHeight || image.height;
-    const scale = Math.min(1, edge / Math.max(width,height));
-    canvas.width = Math.max(1,Math.round(width*scale));
-    canvas.height = Math.max(1,Math.round(height*scale));
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(image,0,0,canvas.width,canvas.height);
-    let pixels;
-    for (const quality of [.9,.75,.55,.35]) {
-      let blob;
-      if (!encoder) {
-        blob = await new Promise(done => canvas.toBlob(done,'image/webp',quality));
-      }
-      if (blob?.type !== 'image/webp' || !blob.size) {
-        const {module,options} = await webpLocal();
-        pixels ??= ctx.getImageData(0,0,canvas.width,canvas.height).data;
-        const bytes = module.encode(pixels,canvas.width,canvas.height,{...options,quality:Math.round(quality*100)});
-        if (!bytes?.length) throw new Error('No se pudo convertir la pintura a WebP.');
-        blob = new Blob([bytes],{type:'image/webp'});
-      }
-      if (blob.size <= limit) return blob;
+    const scale = Math.min(1,edge/Math.max(width,height));
+    function draw(ratio) {
+      canvas.width = Math.max(1,Math.floor(width*ratio));
+      canvas.height = Math.max(1,Math.floor(height*ratio));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('No hay memoria para preparar la imagen. Cerrá otras pestañas y reintentá desde el Archivo personal.');
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      return ctx;
     }
-    if (edge > 240) return encode(canvas,Math.floor(edge*.75),limit);
-    throw new Error('No se pudo comprimir la obra.');
+    try {
+      const ctx = draw(scale);
+      if (!encoder) {
+        for (const quality of [.9,.75,.55,.35]) {
+          const blob = await nativeWebp(canvas,quality);
+          if (blob?.type !== 'image/webp' || !blob.size) break;
+          if (blob.size <= limit) return blob;
+        }
+      }
+      try {
+        const {module,options} = await webpLocal();
+        for (let ratio=scale;ratio>0;ratio*=.75) {
+          if (ratio!==scale) draw(ratio);
+          const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+          for (const quality of [90,75,55,35]) {
+            const bytes = module.encode(pixels,canvas.width,canvas.height,{...options,quality});
+            if (bytes?.length && bytes.length<=limit) return new Blob([bytes],{type:'image/webp'});
+          }
+          if (Math.max(canvas.width,canvas.height)<=240) break;
+        }
+      } catch {
+        // La política del dispositivo o la conexión pueden impedir cargar WASM.
+      }
+      const ratio = Math.min(scale,Math.sqrt((limit-256)/(3*width*height)));
+      return webpRGB(draw(ratio).getImageData(0,0,canvas.width,canvas.height));
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
   }
 
   async function archivar(work,canvas,save) {
