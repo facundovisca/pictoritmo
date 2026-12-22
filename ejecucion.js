@@ -9,6 +9,33 @@ const controlesPintura = (() => {
   const phase = byId('phase');
   let previousTempo = 25;
   let pending = null;
+  const lateral = app.hasAttribute('data-panel-lateral');
+  const compacto = matchMedia('(max-width:760px)');
+  const ajustes = app.querySelectorAll(
+    '.photoTools, #adjustPhoto, #imagination, #subject, #samples, #styleMode, #paletteSlot, #begin, #advancedControls'
+  );
+  let bloqueado = false;
+
+  function actualizarPanel() {
+    const pintando = Boolean(active());
+    if (!lateral || pintando === bloqueado) return;
+    bloqueado = pintando;
+    app.classList.toggle('pintando', pintando);
+    // Respetar los disabled que gestiona el cargador de fotografías.
+    for (const control of ajustes) control.inert = pintando;
+    byId('begin').textContent = pintando ? 'Pintando…' : 'Volver a pintar';
+  }
+  if (lateral) {
+    const cambios = new MutationObserver(actualizarPanel);
+    for (const id of ['preview','rating']) {
+      cambios.observe(byId(id), {attributes:true,attributeFilter:['hidden']});
+    }
+    compacto.addEventListener('change', () => {
+      if (!byId('tools').hidden && compacto.matches !== app.classList.contains('fold')) {
+        byId('tools').click();
+      }
+    });
+  }
 
   function active() {
     return Ce && !Ce.stopped && D < 5 && byId('preview').hidden;
@@ -25,6 +52,7 @@ const controlesPintura = (() => {
   }
 
   function update() {
+    actualizarPanel();
     if (!Ce || !byId('preview').hidden) return;
     const stopped = Boolean(Ce.stopped);
     const paused = j || ue === 0 || xe;
@@ -90,7 +118,7 @@ const controlesPintura = (() => {
     }
     update();
   };
-  return {update, toggle};
+  return {update, toggle, plegar: () => !lateral || compacto.matches};
 })();
 
 function actualizarEjecucion() { controlesPintura.update(); }

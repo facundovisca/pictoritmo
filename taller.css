@@ -38,6 +38,9 @@ aside small {color:var(--muted)}
 #about:hover {color:var(--ivory);text-decoration:underline;text-underline-offset:4px}
 #app button:disabled {opacity:.48;cursor:default;border-color:var(--line)}
 #app #begin:disabled {background:#35332f;color:#bcb6ad;opacity:1}
+#app.pintando #begin {background:#35332f;color:#dfd8cb;border-color:var(--line)}
+#app.pintando :is(.photoTools,#adjustPhoto,#advancedControls),
+#app.pintando #samples button[aria-pressed=false] {opacity:.5}
 #stage #preview,#stage canvas {
   grid-area:1/1;width:auto!important;height:auto!important;
   max-height:100%;max-width:100%;min-width:0;min-height:0;object-fit:contain

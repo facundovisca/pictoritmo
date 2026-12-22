@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>pictoritmo · 1.3.1</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <script>
+      // Antes de cargar el taller, evitar que el navegador restaure el scroll de una recarga.
+      history.scrollRestoration = 'manual';
+      if (['', '#inicio', '#welcome'].includes(location.hash)) {
+        const startAtTop = event => {
+          if (!event.persisted && ['', '#inicio', '#welcome'].includes(location.hash)) {
+            window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+          }
+        };
+        window.addEventListener('pageshow', startAtTop, {once: true});
+        // Respetar a quien ya empezó a recorrer la página durante la carga.
+        for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+          window.addEventListener(type, () => window.removeEventListener('pageshow', startAtTop),
+            {once: true, passive: true});
+        }
+      }
+    </script>
+    <script src="p5.min.js"></script>
+    <link rel="stylesheet" href="archivo.css">
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #191919;
+        --ivory: #f0ede5;
+        --muted: #aaa399;
+        --line: #393631;
+        --accent: #a65b40;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--ivory);
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--accent);
+      }
+      button,
+      select {
+        background: #252422;
+        border: 1px solid var(--line);
+        padding: 10px 13px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--muted);
+      }
+      button.primary {
+        background: var(--ivory);
+        color: var(--ink);
+        border: 0;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h1,
+      h2 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+      }
+      #welcome {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 30px;
+      }
+      #welcome h1 {
+        font-size: clamp(52px, 9vw, 110px);
+        line-height: 0.95;
+        margin: 24px 0;
+      }
+      #welcome p {
+        text-wrap: balance;
+        max-width: 440px;
+        line-height: 1.7;
+        color: var(--muted);
+        margin: 24px auto 32px;
+      }
+      .mark {
+        width: 100px;
+        height: 64px;
+        margin: auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 28px;
+        border-bottom: 1px solid var(--line);
+        gap: 12px;
+      }
+      header h2 {
+        margin: 0;
+        font-size: 26px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr);
+        min-height: calc(100vh - 125px);
+      }
+      aside {
+        padding: 24px;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      aside h2 {
+        font-size: 24px;
+        margin: 0;
+      }
+      #preview {
+        width: 100%;
+        max-height: 180px;
+        object-fit: contain;
+        background: #242321;
+      }
+      #ui {
+        display: none;
+      }
+      #cameraDialog {
+        width: min(640px, 94vw);
+        max-height: 94dvh;
+        padding: 20px;
+        color: var(--ivory);
+        background: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      #cameraDialog::backdrop { background: #000b; }
+      #cameraDialog h2 { margin: 0; font-size: 28px; }
+      #cameraDialog p { color: var(--muted); line-height: 1.5; }
+      #cameraDialog video, #cameraDialog img {
+        display: block;
+        width: 100%;
+        max-height: 54dvh;
+        object-fit: contain;
+        background: #111;
+        margin-bottom: 16px;
+      }
+      #cameraDialog .toolbar { justify-content: flex-end; }
+      #cameraCancel { margin-right: auto; }
+      #cameraDialog button:disabled { opacity: .5; cursor: wait; }
+      #cameraEditor { margin-bottom: 16px; }
+      #cameraFrame {
+        position: relative;
+        margin: auto;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        cursor: crosshair;
+      }
+      #cameraStill { width: 100% !important; max-height: none; }
+      #cameraCrop {
+        position: absolute;
+        border: 1px solid white;
+        box-shadow: 0 0 0 100vmax #100e0cb3;
+        cursor: move;
+      }
+      #cameraCrop:focus-visible { outline: 2px solid #ecac83; outline-offset: -4px; }
+      #cameraCrop i { position: absolute; width: 28px; height: 28px; }
+      #cameraCrop i::before { content: ""; position: absolute; inset: 0 10px 10px 0;
+        border: solid white; border-width: 3px 0 0 3px; }
+      #cameraCrop [data-edge="nw"] { top: 0; left: 0; cursor: nwse-resize; }
+      #cameraCrop [data-edge="ne"] { top: 0; right: 0; transform: rotate(90deg); cursor: nesw-resize; }
+      #cameraCrop [data-edge="se"] { bottom: 0; right: 0; transform: rotate(180deg); cursor: nwse-resize; }
+      #cameraCrop [data-edge="sw"] { bottom: 0; left: 0; transform: rotate(270deg); cursor: nesw-resize; }
+      #cameraEditor label { display: grid; grid-template-columns: 94px 1fr 40px;
+        align-items: center; gap: 8px; min-height: 34px; font-size: 13px; }
+      #cameraEditor input { width: 100%; min-width: 0; accent-color: #d48a67; }
+      #cameraEditor output { text-align: right; font-variant-numeric: tabular-nums; }
+      #cameraReset { padding: 6px 10px; }
+      .crop-tools { display: flex; justify-content: space-between; align-items: center;
+        margin: 10px 0; font-size: 13px; color: var(--muted); }
+      #paletteSlot > div {
+        flex-wrap: wrap !important;
+      }
+      #paletteSlot select {
+        width: 100%;
+      }
+      #paletteSlot input[type="color"] {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+      }
+      #advanced {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #advancedControls {
+        display: grid;
+        gap: 9px;
+        margin-top: 12px;
+      }
+      #advancedControls input[type="number"] {
+        width: 100%;
+      }
+      #advancedControls label {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+      }
+      #view {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 22px;
+        gap: 14px;
+      }
+      #stage {
+        flex: 1;
+        min-height: 260px;
+        display: grid;
+        place-items: center;
+        background: #20201e;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        max-width: 100%;
+        max-height: calc(100vh - 255px);
+        object-fit: contain;
+        width: auto !important;
+        height: auto !important;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      #tempoSlot > div {
+        flex-wrap: wrap;
+      }
+      .progress-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      #phase {
+        color: var(--muted);
+        font-size: 12px;
+        margin-right: auto;
+      }
+      footer {
+        padding: 12px 28px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      #metricsText {
+        white-space: pre-wrap;
+        font-size: 11px;
+      }
+      @media (max-width: 720px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        #view {
+          padding: 12px;
+        }
+        canvas {
+          max-height: 65vh;
+        }
+        header {
+          padding: 14px;
+        }
+        #preview {
+          max-height: 120px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="taller.css">
+  <link rel="stylesheet" href="edicion.css?v=1.1.0">
+  <link rel="stylesheet" href="experiencia.css?rev=corazones">
+  <link rel="stylesheet" href="carrusel.css?v=1.2.0"></head>
+  <body>
+    <section id="welcome">
+<nav aria-label="Navegación principal">
+  <a href="#inicio" class="signature">Facundo Visca <small>/ 2026</small></a>
+  <a href="#inicio">Inicio</a>
+  <a href="#obras">Obras</a>
+  <a href="#taller" id="workshopLink">Taller</a>
+  <a href="#archivo" id="personal" aria-haspopup="dialog">Archivo personal</a>
+  <a href="#colectivo" id="verColectivo" aria-haspopup="dialog">Archivo colectivo</a>
+  <a href="#acerca-de-la-obra" id="about" aria-haspopup="dialog" aria-controls="project">Acerca de la obra</a>
+</nav>
+<div id="exhibition">
+<div class="cover">
+<div class="title"><small>Aplicación pictórica algorítmica · v1.3.1</small>
+<h1 tabindex="-1">pictoritmo.</h1>
+<p>El dispositivo exhibe su propio hacer pictórico y lo convierte en objeto de contemplación.</p>
+<button id="enter">Ingresar al taller <span aria-hidden="true">↗</span></button></div>
+<div class="projection">
+  <figure id="process">
+    <img id="film" src="obras/realismo-1034188455.webp" width="680" height="850"
+         fetchpriority="high" alt="Retrato con pañuelo verde">
+    <figcaption>
+      <span>Realismo · Paleta natural</span>
+      <span id="frameNumber" aria-hidden="true">Obra terminada</span>
+      <div class="transport">
+        <button id="play">Reproducir proceso</button>
+        <button id="restartFilm">Reiniciar</button>
+        <button id="enlargeCover" aria-haspopup="dialog">Ampliar obra</button>
+      </div>
+      <span id="filmNotice" role="status"></span>
+    </figcaption>
+  </figure>
+</div>
+</div>
+<section id="serie" tabindex="-1"><small>01 / Obras seleccionadas</small><h2>Lenguajes pictóricos</h2>
+<p>Cuatro aproximaciones a la construcción algorítmica de la imagen. Cada lenguaje propone una relación particular entre el gesto, el color, la materia y la representación.</p>
+<div class="plates"><article><button data-plate="0" aria-label="Ampliar obra en Realismo"><img loading="lazy" src="obras/1.webp" alt="Retrato · Realismo"></button><h3>Realismo</h3><p>Construcción de la imagen mediante la organización de masas cromáticas, volúmenes, relaciones tonales y detalles. La semejanza emerge progresivamente de la ejecución pictórica.</p></article><article><button data-plate="1" aria-label="Ampliar obra en Impresionismo"><img loading="lazy" src="obras/2.webp" alt="Valle de montaña · Impresionismo"></button><h3>Impresionismo</h3><p>Exploración de la luz y el color mediante pinceladas visibles, fragmentación cromática y relaciones ópticas entre los pigmentos.</p></article><article><button data-plate="2" aria-label="Ampliar obra en Acuarela"><img loading="lazy" src="obras/acuarela-2601783533.png" alt="Árbol y cumbres nevadas · Acuarela"></button><h3>Acuarela</h3><p>Exploración de la transparencia, la fluidez, las superposiciones cromáticas y la relación entre el pigmento y el soporte.</p></article><article><button data-plate="3" aria-label="Ampliar obra en Carbonilla"><img loading="lazy" src="obras/3.webp" alt="Retrato · Carbonilla"></button><h3>Carbonilla</h3><p>Construcción de la imagen a partir del trazo, la mancha, las relaciones tonales y la expresividad de la materia.</p></article></div>
+<section id="study" aria-labelledby="studyTitle">
+  <small>Registro de ejecución</small>
+  <h3 id="studyTitle">Retrato con pañuelo verde</h3>
+  <p>Realismo · Paleta natural · Velocidad del taller al 75 %</p>
+  <div id="stills"></div>
+  <button id="watchStudy" aria-haspopup="dialog">Ver la ejecución completa</button>
+  <p class="caption">73 capturas del lienzo a lo largo de 50,9 segundos. Referencia fotográfica de <a href="https://121clicks.com/inspirations/mou-aysha-bangladesh-portraits-light-eyes/" target="_blank" rel="noopener noreferrer">Mou Aysha</a>.</p>
+</section>
+<section id="comparison" hidden aria-labelledby="comparisonTitle">
+  <small>Estudio comparativo</small>
+  <h3 id="comparisonTitle">Una referencia, cuatro interpretaciones</h3>
+  <p>Seguí una misma forma a través de las cuatro obras. ¿Dónde la construye el color, dónde la sostiene una línea y dónde aparece el papel?</p>
+  <div class="plates"></div>
+</section>
+</section><div class="end"><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
+<section class="archivoInicio" aria-labelledby="tituloPersonal">
+  <small>03 / Archivo personal</small>
+  <div>
+    <h2 id="tituloPersonal">Tu recorrido pictórico.</h2>
+    <p>Un espacio que conserva el registro de tus interpretaciones, tus decisiones cromáticas y tus valoraciones durante la experiencia con pictoritmo. Desde este archivo podés revisitar tus obras y compartirlas voluntariamente con otros espectadores.</p>
+    <a class="explorar" href="#archivo" aria-haspopup="dialog" aria-controls="archive">Explorar mi archivo</a>
+    <p class="notaArchivo">Tu archivo personal se conserva localmente en este navegador.</p>
+  </div>
+</section>
+<section class="archivoInicio" aria-labelledby="tituloParticipacion">
+  <small>04 / Archivo colectivo</small>
+  <div>
+    <h2 id="tituloParticipacion">Una construcción colectiva.</h2>
+    <p>Una colección abierta de interpretaciones pictóricas realizadas por quienes transitaron el taller. Cada participación amplía el universo visual de la obra, generando un archivo en permanente construcción a partir de las decisiones estéticas de sus espectadores.</p>
+    <button class="explorar" id="explorarColectivo" aria-haspopup="dialog" aria-controls="colectivo">Explorar el archivo colectivo</button>
+  </div>
+  <div id="ultimasObras">
+    <div id="laminasInicio" aria-label="Últimas obras publicadas" role="group"></div>
+    <p role="status">Cargando las últimas obras…</p>
+    <button hidden>Reintentar</button>
+  </div>
+</section>
+  <footer class="exhibitFooter">
+    <div><strong>pictoritmo.</strong> <small id="versionPictoritmo">v1.3.1</small><br>Aplicación pictórica algorítmica.</div>
+    <div>Facundo Visca / Buenos Aires / 2026.
+      <div class="artistLinks">
+        <a href="https://www.instagram.com/facuvisca/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="mailto:facundovisca@gmail.com">Contacto</a>
+      </div>
+    </div>
+    <img id="visitas" hidden height="20" alt="Visitas acumuladas a la obra" referrerpolicy="no-referrer">
+  </footer>
+</div>
+<script>
+  // Las pruebas locales no deben sumar visitas al sitio publicado.
+  if (location.protocol === 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const contador = document.getElementById('visitas');
+    contador.onload = () => { contador.hidden = false; };
+    contador.src = 'https://hits.sh/facundovisca.github.io/automata-del-gesto-web.svg?style=flat-square&label=visitas&color=85432e&labelColor=564d44';
+  }
+</script>
+<dialog id="project" aria-labelledby="projectTitle">
+<div class="readingHeader">
+  <h2 id="projectTitle">Acerca de la obra</h2>
+  <button id="closeProject" autofocus>Cerrar</button>
+</div>
+<div id="readingBody" tabindex="0" role="region" aria-labelledby="projectTitle">
+<small>Facundo Visca · Artista multimedial · 2026</small>
+<p>En un contexto en el que las tecnologías de inteligencia artificial permiten generar imágenes de diversos estilos pictóricos en cuestión de segundos, pictoritmo propone explorar una utilización del algoritmo orientada no exclusivamente a la obtención de resultados, sino al procedimiento de producción de la imagen.</p>
+<p>La historia de la pintura moderna permite establecer un paralelismo con el actual contexto tecnológico. Durante el siglo XIX, la aparición de la fotografía contribuyó a cuestionar la representación mimética como finalidad privilegiada de la pintura. Diversas corrientes artísticas comenzaron a explorar la autonomía del lenguaje pictórico, reivindicando la materia, el gesto, la pincelada y los propios procedimientos de producción de la imagen.</p>
+<p>Pictoritmo no utiliza modelos de inteligencia artificial ni pretende constituirse en una máquina de filtros fotográficos. El dispositivo opera mediante un conjunto de reglas algorítmicas que analizan la estructura de una imagen de referencia y organizan la aplicación de pinceladas, trazos y manchas provenientes de un repertorio gestual. No se trata de imponer una apariencia pictórica sobre una imagen preexistente, sino de construir una nueva imagen en la que cada gesto participa de su conformación progresiva.</p>
+<p>Lejos de pretender sustituir al artista, la obra reconoce la complejidad de la práctica pictórica y el valor que adquieren en ella la intuición, la experimentación, el accidente y el error. Aquello que desde una lógica computacional puede entenderse como una desviación respecto de un resultado esperado, en el ámbito artístico puede constituir un hallazgo expresivo.</p>
+<p>Sobre un lienzo inicialmente vacío, pictoritmo construye una interpretación pictórica en tiempo real. La dirección, la escala, la textura y la superposición de los trazos, así como la organización de las masas cromáticas, la construcción de volúmenes y el tratamiento de los detalles, constituyen algunas de las dimensiones sobre las que opera el algoritmo.</p>
+<p>El dispositivo incorpora una memoria de sus propias interpretaciones y de las valoraciones recibidas. Esta dimensión introduce la posibilidad de una sensibilidad pictórica algorítmica en transformación, condicionada por la interacción con el espectador, sin pretender equipararla a la subjetividad humana.</p>
+<p>Paradójicamente, la obra recurre a un dispositivo maquínico, asociado históricamente a la automatización y la eficiencia, para reivindicar la temporalidad del acto creativo. El tiempo de ejecución deja de entenderse exclusivamente como un costo computacional para constituirse en una dimensión expresiva de la obra.</p>
+<p>De este modo, el algoritmo se constituye en una herramienta expresiva. El dispositivo exhibe su propio hacer pictórico y convierte el procedimiento de producción de la imagen en objeto de contemplación.</p>
+<small><em>Proyecto artístico y experimental en desarrollo.</em></small>
+<section class="artist" aria-labelledby="artistTitle">
+  <h3 id="artistTitle">Sobre el autor</h3>
+  <div class="artistLayout">
+    <img src="obras/facundo-visca.webp" width="2048" height="1780" loading="lazy" alt="Facundo Visca frente a una proyección audiovisual de luz roja.">
+    <div>
+      <h4>Facundo Visca.</h4>
+      <div class="artistLocation">Artista multimedial<br>Buenos Aires, Argentina.</div>
+      <p>Mi práctica artística explora las relaciones entre arte, tecnología y percepción. Trabajo con sistemas interactivos, generación algorítmica, experimentación audiovisual y composición musical, investigando las posibilidades expresivas de los dispositivos tecnológicos y las formas de participación que estos establecen con el espectador.</p>
+      <p>Me interesa especialmente el desarrollo de procedimientos en los que la tecnología no constituya únicamente una herramienta de producción, sino que forme parte del discurso y de la experiencia estética de la obra.</p>
+      <div class="artistLinks">
+        <a href="https://www.instagram.com/facuvisca/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.youtube.com/@facuvisca" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="mailto:facundovisca@gmail.com">Contacto</a>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="readingLinks"><a href="#obras">Ver las obras</a><a href="#taller">Ingresar al taller ↗</a></div>
+</div>
+</dialog>
+</section>
+<dialog id="projectionRoom" aria-label="Proceso pictórico ampliado"></dialog>
+<script src="portada.js"></script>
+<dialog id="plate" aria-labelledby="plateLabel">
+  <form method="dialog"><button type="button" id="zoomPlate" aria-pressed="false">Ver detalle</button><button>Cerrar</button></form>
+  <div id="plateWindow" tabindex="0" aria-label="Obra ampliada"><img alt=""></div>
+  <p id="plateLabel"></p>
+</dialog>
+
+<section id="app" hidden>
+      <header>
+        <button id="home">← Inicio</button><h2>pictoritmo.</h2>
+        <div class="actions"><button id="tools" hidden>Ajustes</button><button id="collection">Archivo</button>
+        <button id="immersive" hidden aria-controls="stage">Modo inmersivo</button></div>
+      </header>
+      <div class="layout">
+        <aside>
+          <div class="eyebrow">01 / Preparación · v1.3.1</div>
+          <div class="photoTools"><button
+            id="choose"
+          >
+            Subir imagen
+          </button>
+          <button id="cameraOpen" aria-haspopup="dialog">Cámara</button>
+          <button id="openExamples" aria-haspopup="dialog" aria-controls="examples">Referencias de ejemplo</button></div>
+          <button id="adjustPhoto" aria-haspopup="dialog" hidden>Ajustar fotografía</button>
+          <details hidden id="imagination">
+            <summary>Imaginar una obra</summary>
+            <label for="ideaKind">Motivo</label>
+            <select id="ideaKind">
+              <option value="libre">Elección libre</option>
+              <option value="retrato">Retrato</option>
+              <option value="paisaje">Paisaje</option>
+              <option value="objetos">Naturaleza muerta</option>
+              <option value="ciudad">Escena urbana</option>
+            </select>
+            <button class="primary" id="imagine">Imaginar y pintar</button>
+            <button id="cancelIdea" hidden>Cancelar generación</button>
+            <small id="ideaStatus" role="status">El pintor prepara tres bocetos y elige uno. Lo descubrirás pincelada a pincelada.</small>
+          </details>
+          <div id="subjectBox" hidden>
+            <label class="eyebrow" for="subject">Motivo</label>
+            <select id="subject"></select>
+            <small id="subjectHint" role="status"></small>
+            <small id="capasInfo" style="grid-column:1/-1">En Impresionismo, Escena urbana conserva la base clásica. Los demás motivos usan grandes masas.</small>
+          </div>
+          <div class="eyebrow" id="languagesTitle">02 / Lenguajes pictóricos</div>
+          <small id="currentPalette" hidden></small>
+          <div id="samples" role="group" aria-label="Lenguaje"><button data-style="Realismo"><img alt="" src="obras/1.webp">Realismo</button><button data-style="Impresionismo"><img alt="" src="obras/2.webp">Impresionismo</button><button data-style="Acuarela"><img alt="" src="obras/acuarela-2601783533.png">Acuarela</button><button data-style="Carbonilla"><img alt="" src="obras/3.webp">Carbonilla</button></div><select id="styleMode">
+            <option>Realismo</option>
+            <option>Impresionismo</option>
+            <option>Acuarela</option>
+            <option>Carbonilla</option>
+          </select>
+          <label class="eyebrow" id="paletteTitle" for="paletteSlot">03 / Paleta</label>
+          <select id="paletteSlot"></select>
+          <div id="charcoalKey" hidden><span>Carbón</span><span>Papel</span></div>
+          <div id="tones" aria-hidden="true"></div>
+          <div id="brushPanel" hidden>
+            <small>pictoritmo combina los pinceles según el motivo.</small>
+            <div id="scenePigments" hidden>
+              <small>Pigmentos de la obra actual</small>
+              <div id="sceneColors"></div>
+            </div>
+          </div>
+          <button class="primary" id="begin" disabled>Pintar</button>
+          <details id="memoryStory">
+            <summary>Memoria pictórica</summary>
+            <p>pictoritmo conserva en este navegador sus interpretaciones y tus valoraciones.</p>
+            <p id="memoryLanguage"></p>
+            <p>Una desviación o un error pueden abrir otra posibilidad pictórica.</p>
+            <button id="memoryHistory" aria-haspopup="dialog">Ver y valorar interpretaciones</button>
+            <button id="memorySettings" aria-controls="memory">Ajustes de memoria</button>
+          </details>
+
+          <details id="advanced">
+            <summary>Opciones avanzadas</summary>
+            <label for="backgroundMode" style="display:block;margin:14px 0 6px">Al ocultar la pestaña</label>
+            <select id="backgroundMode" style="width:100%">
+              <option value="continue">Continuar pintando</option>
+              <option value="pause">Pausar automáticamente</option>
+              <option value="fast">Finalizar rápidamente</option>
+            </select>
+            <details id="memory">
+              <summary>Ajustes de memoria</summary>
+              <label for="learningMode">Próxima interpretación</label>
+              <select id="learningMode" aria-describedby="memoryModeHelp">
+                <option value="active">Aprender con cada valoración</option>
+                <option value="frozen">Pausar aprendizaje</option>
+                <option value="original">Sin preferencias previas</option>
+              </select>
+              <small id="memoryModeHelp">Al pausar, se mantienen las preferencias actuales. Las nuevas valoraciones se incorporan al reanudar. "Sin preferencias previas" permite pintar sin su influencia y conserva el historial.</small>
+              <div id="preferences"></div>
+              <button id="exportMemory">Exportar memoria</button>
+              <button id="importMemory">Importar memoria</button>
+              <input id="memoryFile" type="file" accept=".json" hidden>
+              <button id="useArchive">Aprender del archivo local</button>
+              <small id="memoryMessage" role="status"></small>
+            </details>
+            <div id="advancedControls"></div>
+            <details>
+              <summary>Rendimiento</summary>
+              <pre id="metricsText">Cargá una imagen</pre>
+              <button onclick="copyMetrics()">Copiar diagnóstico</button>
+              <span id="copyStatus"></span>
+            </details>
+          </details>
+        </aside>
+        <main id="view">
+          <div id="stage">
+            <div id="firstStep">
+              <h2>Arrastrá una imagen acá o elegí una referencia.</h2>
+              <p>La imagen se construye trazo a trazo. Podés ajustar la velocidad mientras observás el proceso.</p>
+            </div>
+            <img id="preview" alt="Fotografía antes de pintar" hidden draggable="false">
+            <div id="dropPhoto" role="status" hidden>Soltá la imagen para cargarla</div>
+            <button id="exitImm" hidden aria-label="Salir del modo inmersivo" aria-keyshortcuts="Escape">
+              <span id="immersiveHint"></span>
+            </button>
+          </div>
+          <div id="rating" hidden>
+            <div id="decisiones">
+              <button id="valorar" aria-haspopup="dialog" disabled>Valorar interpretación</button>
+              <div id="descargaFinal"></div>
+              <div id="publicarResultado" hidden></div>
+              <button id="retryPainting" aria-controls="samples paletteSlot">Ajustar obra</button>
+              <button id="fresh">Nueva obra</button>
+            </div>
+            <small id="receipt" role="status"></small>
+          </div>
+          <div class="progress-row">
+            <span id="phase" aria-live="polite">Esperando una imagen</span>
+          </div>
+          <div class="toolbar">
+            <button id="pause" disabled>Pausar</button>
+            <div id="tempoSlot"></div>
+            <button id="stopPainting" aria-haspopup="dialog">Detener</button>
+            <button id="loupe" disabled aria-pressed="false" title="Mové el puntero o arrastrá sobre la imagen. Usá las flechas para recorrerla.">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5M5 8h6M8 5v6"/></svg> Ampliar
+            </button>
+            <select id="magnification" aria-label="Nivel de ampliación" hidden><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option></select>
+            <button id="compare" disabled>Ver referencia</button
+            ><button id="consultarFicha" hidden aria-haspopup="dialog">Ficha pictórica</button><button id="export" disabled>Descargar obra</button>
+          </div>
+        </main>
+      </div>
+      <footer>
+        <span>Facundo Visca / 2026</span><span>Óleo, carbonilla y acuarela · Edición 18 · Materia y gesto</span>
+      </footer>
+    </section>
+    <dialog id="valoracion" class="papel" aria-labelledby="tituloValor">
+      <h2 id="tituloValor">Valorar interpretación</h2>
+      <p>Tu valoración es personal y se conserva en este navegador.</p>
+      <div id="vote" class="actions"></div>
+      <p id="estadoValor" role="status"></p>
+      <form method="dialog"><button>Cerrar</button></form>
+    </dialog>
+    <dialog id="fichaFinal" class="papel" aria-label="Ficha pictórica">
+      <div id="result"><h2>Ficha pictórica</h2><p></p></div>
+      <form method="dialog"><button>Cerrar</button></form>
+    </dialog>
+    <dialog id="continuar" class="papel" aria-label="Nueva obra">
+      <h2>¿Comenzar otra obra?</h2>
+      <p>Al cambiar de obra perdés la posibilidad de exportar este lienzo y reproducir sus pinceladas en alta resolución. El Archivo personal solo conserva copias comprimidas.</p>
+      <form method="dialog" class="actions">
+        <button value="descargar" autofocus>Descargar obra</button>
+        <button value="seguir">Continuar</button><button value="cancelar">Cancelar</button>
+      </form>
+    </dialog>
+    <dialog id="gestionPublica" class="papel" aria-label="Gestionar publicación">
+      <h2>Gestionar publicación</h2>
+      <p>Al retirarla dejará de verse en el Archivo colectivo. Se conserva la copia del Archivo personal si aún la tenés.</p>
+      <form method="dialog" class="actions"><button value="cancelar" autofocus>Cancelar</button><button value="retirar">Retirar del Archivo colectivo</button></form>
+    </dialog>
+    <dialog id="printDialog" aria-labelledby="printTitle">
+      <div class="eyebrow">Exportación · PNG</div>
+      <h2 id="printTitle">Descargar obra</h2>
+      <label for="printScale">Resolución</label>
+      <select id="printScale"></select>
+      <p id="printInfo"></p>
+      <progress id="printProgress" aria-label="Progreso de exportación" hidden></progress>
+      <p id="printStatus" role="status"></p>
+      <div class="toolbar">
+        <button id="printCancel">Cerrar</button>
+        <button class="primary" id="printSave">Descargar PNG</button>
+      </div>
+    </dialog>
+    <dialog id="cameraDialog" aria-labelledby="cameraTitle" aria-describedby="cameraStatus">
+      <h2 id="cameraTitle">Retrato con cámara</h2>
+      <p id="cameraStatus" role="status"></p>
+      <video id="cameraVideo" muted playsinline hidden></video>
+      <div id="cameraEditor" hidden>
+        <div id="cameraFrame">
+          <canvas id="cameraStill" aria-label="Vista previa de la fotografía"></canvas>
+          <div id="cameraCrop" tabindex="0" aria-label="Recorte. Flechas para mover, Mayús y flechas para cambiar el tamaño.">
+            <i data-edge="nw"></i><i data-edge="ne"></i>
+            <i data-edge="sw"></i><i data-edge="se"></i>
+          </div>
+        </div>
+        <div class="crop-tools"><span id="cameraDimensions"></span><button id="cameraReset">Restablecer</button></div>
+        <label>Brillo<input id="cameraBrightness" type="range" min="-100" max="100" value="0"><output>0</output></label>
+        <label>Contraste<input id="cameraContrast" type="range" min="-100" max="100" value="0"><output>0</output></label>
+        <label>Saturación<input id="cameraSaturation" type="range" min="-100" max="100" value="0"><output>0</output></label>
+        <label>Temperatura<input id="cameraTemperature" type="range" min="-100" max="100" value="0" title="Frío a la izquierda, cálido a la derecha"><output>0</output></label>
+      </div>
+      <div class="toolbar">
+        <button id="cameraCancel">Cancelar</button>
+        <button id="cameraRetry" hidden>Repetir toma</button>
+        <button class="primary" id="cameraCapture" disabled>Sacar foto</button>
+        <button class="primary" id="cameraUse" hidden>Usar esta foto</button>
+      </div>
+    </dialog>
+    <dialog id="archive" aria-labelledby="archiveTitle">
+      <div class="actions"><h2 id="archiveTitle">Archivo personal</h2>
+        <button id="abrirColectivo">Archivo colectivo</button>
+        <button id="closeArchive" autofocus>Cerrar</button></div>
+      <div id="emptyArchive" hidden>
+        <h3>Tu primera interpretación</h3>
+        <p>Este espacio conserva un registro de las interpretaciones realizadas durante tu experiencia con pictoritmo.</p>
+        <button id="archiveEnter">Ingresar al taller ↗</button>
+      </div>
+      <section id="archiveMemory" hidden aria-labelledby="archiveMemoryTitle">
+        <h3 id="archiveMemoryTitle">Memoria pictórica</h3>
+        <p>Elegí un motivo y recorré sus interpretaciones, de la más reciente a la más antigua. ¿Cómo cambia el gesto de una obra a otra?</p>
+        <p>Podés valorar una obra entera o detenerte en un rasgo. En Realismo e Impresionismo, tus elecciones pueden orientar nuevas pinceladas. En Acuarela y Carbonilla, quedan registradas sin modificar los trazos.</p>
+      </section>
+      <p id="storageNote">El Archivo personal se conserva localmente en este navegador. Guarda una miniatura, la ficha y tus valoraciones. Si hay espacio, guarda también una copia comprimida para la galería. Para conservar el original, descargá el PNG con "Descargar obra" antes de comenzar otra pintura o cerrar la página.</p>
+      <div class="actions" id="archiveFilters" hidden>
+        <select id="technique" aria-label="Filtrar por lenguaje"><option value="">Todos los lenguajes</option><option>Realismo</option><option>Impresionismo</option><option>Acuarela</option><option>Carbonilla</option></select><select id="filter" aria-label="Filtrar por valoración">
+          <option value="all">Todas las obras</option>
+          <option value="1">Satisfactoria</option>
+          <option value="-1">Poco satisfactoria</option>
+          <option value="details">Con valoración detallada</option>
+          <option value="0">Sin valorar</option>
+        </select>
+        <select id="subjectFilter" aria-label="Filtrar por motivo"><option value="">Todos los motivos</option></select>
+        <span id="summary" role="status"></span>
+      </div>
+      <div id="gallery"></div>
+    </dialog>
+    <div id="ui"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+    <script src="tf.min.js"></script>
+    <script src="pico.js"></script>
+    <script src="modelos.js"></script>
+
+
+
+
+
+
+
+
+
+
+  <dialog id="examples" aria-labelledby="examplesTitle">
+    <form method="dialog"><h2 id="examplesTitle">Referencias de ejemplo</h2><button>Cerrar</button></form>
+    <div class="examplesGrid">
+      <button data-photo="retrato"><img alt="" width="1280" height="1601">Retrato</button>
+      <button data-photo="paisaje"><img alt="" width="1280" height="853">Paisaje</button>
+      <button data-photo="bodegon"><img alt="" width="960" height="738">Naturaleza muerta</button>
+      <button data-photo="venecia"><img alt="" width="960" height="1280">Escena urbana</button>
+    </div>
+    <p role="status"></p>
+    <details><summary>Créditos fotográficos · CC0</summary>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Pexels-george-desipris-818261.jpg">Retrato · George Desipris</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Lake_Mountain_Landscape.jpg">Paisaje · Bonnie Moreland</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:-Still_Life_with_Fruit-_MET_DP209008.jpg">Naturaleza muerta · Roger Fenton, The Metropolitan Museum of Art</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:VeneziaCanale.jpg">Venecia · Andrea Papaccio Napoletano</a></li>
+      </ul>
+    </details>
+  </dialog>
+  <dialog id="stopDialog" aria-labelledby="stopTitle" aria-describedby="stopNote">
+    <h2 id="stopTitle">¿Detener la pintura?</h2>
+    <p id="stopNote">Podés guardar el lienzo tal como está. Una vez detenida, la ejecución no se puede retomar.</p>
+    <form method="dialog">
+      <button value="cancel" autofocus>Cancelar</button>
+      <button value="stop">Detener</button>
+    </form>
+  </dialog>
+  <script src="ejecucion.js"></script>
+  <dialog id="colectivo" aria-labelledby="tituloColectivo">
+    <header><h2 id="tituloColectivo">Archivo colectivo</h2><button autofocus>Cerrar</button></header>
+    <p>Obras compartidas por quienes pasaron por el taller. Para publicar, elegí una pintura en tu Archivo personal.</p>
+    <div id="mosaico"></div>
+    <p role="status"></p><button id="masObras" hidden>Reintentar</button>
+  </dialog>
+  <dialog id="visorColectivo" aria-label="Visor de pinturas">
+    <div id="salaVisor">
+    <div class="barraVisor"><span aria-live="polite"></span>
+      <button id="pantallaVisor" hidden aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+      <button id="verFicha" aria-expanded="false" aria-controls="datosVisor">Ficha</button>
+      <button id="salirVisor" autofocus>Cerrar ×</button>
+    </div>
+    <div id="escenaVisor">
+      <button id="anteriorVisor" class="flechaVisor" aria-label="Obra anterior" aria-keyshortcuts="ArrowLeft"></button>
+      <div id="marcoVisor" tabindex="0" aria-label="Pintura ampliada"></div>
+      <button id="siguienteVisor" class="flechaVisor" aria-label="Obra siguiente" aria-keyshortcuts="ArrowRight"></button>
+    </div>
+    <dl id="datosVisor" hidden></dl>
+    <div class="barraVisor">
+      <button id="menosVisor" aria-label="Alejar">−</button>
+      <button id="ajusteVisor" aria-label="Restablecer zoom">100%</button>
+      <button id="masVisor" aria-label="Acercar">+</button>
+    </div>
+    </div>
+  </dialog>
+  <script src="visor.js?rev=carrusel"></script>
+  <script src="experiencia.js?rev=ajustar"></script>
+  <script src="carrusel.js?v=1.2.0"></script>
+  <script src="corazones.js"></script>
+  <script src="colectivo.js?rev=corazones"></script>
+  <script src="fichas.js?rev=carrusel"></script>
+  <style>
+    body:not(.soloPaleta) #capasInfo, body.soloPaleta :is(#advanced, #memoryStory, #brushPanel) {
+      display: none !important;
+    }
+  </style>
+  <script src="taller.js?rev=nueva-obra"></script>
+  <script src="impresionismo.js?rev=rostro-local" data-acelerar-rostro></script>
+  <script src="nueva-obra.js"></script>
+  <script src="masas-1.3.0.js"></script>
+  <script src="capas-1.3.0.js"></script>
+  <script src="sombras-1.3.1.js"></script>
+  <script src="referencias.js?rev=arrastrar"></script>
+  <script src="inmersion.js"></script>
+  <script src="paletas.js"></script>
+  <script src="memoria.js?v=1.1.0"></script>
+  <script src="galeria.js"></script>
+  <script src="navegacion.js?v=1.1.0"></script></body>
+</html>

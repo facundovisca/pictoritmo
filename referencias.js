@@ -23,7 +23,7 @@
     document.getElementById('ui').addEventListener('change', event => {
       if (event.target.type === 'file') intento++;
     }, true);
-    const disponible = () => !app.hidden && !choose.disabled &&
+    const disponible = () => !app.hidden && !choose.disabled && !app.classList.contains('pintando') &&
       !document.querySelector('dialog[open]') && document.querySelector('#ui input[type=file]');
     const tieneArchivo = event => event.dataTransfer?.types.includes('Files');
     function mostrar(texto, demora) {
