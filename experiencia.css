@@ -20,6 +20,13 @@
 #app #view:has(#rating:not([hidden])) .toolbar button {background:transparent;color:var(--muted);border:0;padding:5px;font-size:13px}
 #app #view .toolbar button:is(:hover,[aria-pressed=true]) {color:var(--ivory);text-decoration:underline}
 #decisiones {display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:7px;padding:3px}
+#dropPhoto:not([hidden]) {
+  position:absolute;inset:6px;z-index:5;display:grid;place-items:center;
+  text-align:center;padding:1em;pointer-events:none;background:#191815e8;
+  color:var(--ivory);border:2px dashed var(--accent);border-radius:5px;
+  font:clamp(18px,3vw,30px)/1.3 Georgia,serif;
+}
+#app #decisiones #retryPainting {color:#efaf94;border-color:#946953}
 #app #decisiones button {width:auto;padding:7px 11px;font:13px/1.3 system-ui;background:#242321;color:#ded9cf;border:1px solid #45413c;border-radius:3px}
 #app #decisiones #fresh {margin-left:15px;background:transparent;color:#c9bfb3;border-color:var(--line)}
 #app #decisiones :is(button,#fresh):hover {color:var(--ivory);border-color:var(--accent)}
@@ -96,4 +103,12 @@ html:has(#visorColectivo[open]) {overflow:hidden}
 #colectivo #mosaico button {background:transparent;color:#514b44;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:4px;font-size:14px}
 #mosaico .estadoPublicacion {margin-top:12px;border-top:1px solid #cec7bb}
 #colectivo #mosaico .publicacion {text-decoration:none}
+#colectivo #mosaico .corazon {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:44px;min-height:40px;text-decoration:none;font-variant-numeric:tabular-nums;
+}
+#mosaico .accionesPublicas {align-items:center}
+#mosaico .corazon svg {stroke:currentColor;stroke-width:1.7;fill:none}
+#colectivo #mosaico .corazon:is(:hover,[aria-pressed=true]) {color:#a23930}
+#mosaico .corazon[aria-pressed=true] svg {fill:currentColor}
 body.immersive #app #rating:not([hidden]) {display:none}

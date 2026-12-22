@@ -16,21 +16,39 @@ const experiencia = (() => {
   get('consultarFicha').onclick = () => get('fichaFinal').showModal();
   get('valorar').onclick = () => get('valoracion').showModal();
 
+  // Abrir los ajustes conserva la obra y la descarga hasta confirmar otro intento.
+  const retry = get('retryPainting');
+  if (retry) retry.onclick = () => {
+    if (get('app').classList.contains('fold')) get('tools').click();
+    get('begin').textContent = 'Volver a pintar';
+    get('samples').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    get('languagesTitle').scrollIntoView({block:'start'});
+  };
+
+  function confirmarCambio(continuar, event) {
+    if (!pendiente || rating.hidden) {
+      if (!event) continuar();
+      return;
+    }
+    event?.preventDefault();
+    event?.stopImmediatePropagation();
+    if (warning.open) return;
+    warning.returnValue = '';
+    warning.onclose = () => {
+      warning.onclose = null;
+      if (warning.returnValue === 'descargar') download.click();
+      if (warning.returnValue === 'seguir') {
+        pendiente = false;
+        continuar();
+      }
+    };
+    warning.showModal();
+  }
+
   // Interceptar también el cambio directo de referencia desde los ajustes.
   for (const id of ['fresh','choose','begin','openExamples','imagine','cameraOpen','adjustPhoto']) {
     get(id).addEventListener('click',event => {
-      if (!pendiente || rating.hidden || warning.open) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      warning.returnValue = '';
-      warning.onclose = () => {
-        if (warning.returnValue === 'descargar') download.click();
-        if (warning.returnValue === 'seguir') {
-          pendiente = false;
-          get(id).click();
-        }
-      };
-      warning.showModal();
+      confirmarCambio(() => get(id).click(), event);
     },true);
   }
   function estado(group,rated) {
@@ -43,6 +61,7 @@ const experiencia = (() => {
     }
   }
   return {
+    confirmarCambio,
     nueva() {
       pendiente = true;
       get('valorar').disabled = true;

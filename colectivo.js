@@ -312,7 +312,9 @@ const colectivo = (() => {
           if (key.startsWith(prefix)) keys.set(read(key)?.id,key);
         }
       } catch { /* La consulta pública funciona sin almacenamiento local. */ }
-      grid.append(...obras.map(item=>card(item,keys)));
+      const cards = obras.map(item=>card(item,keys));
+      grid.append(...cards);
+      window.corazones?.(new URL('/me-gusta',api),obras,cards);
       status.textContent = grid.childElementCount ? '' : 'El archivo colectivo está comenzando a construirse. Compartí tu primera interpretación.';
       if (antes) carruseles.colectivo.alAcercarse(()=>load(antes));
     } catch {

@@ -1,6 +1,7 @@
 ﻿const detectorLocal=(()=>{
  let ready,version=0,current=null
- async function init(){
+ let acelerar=!!window.WebAssembly&&!!document.querySelector('script[data-acelerar-rostro]')
+ async function init(rapido){
   const frame=document.createElement('iframe')
   frame.hidden=true
   document.body.append(frame)
@@ -12,34 +13,70 @@
     win.document.head.append(tag)
    })
   }
-  await script('rostro/face-api.min.js')
-  await script('rostro/pesos.js')
-  const api=win.faceapi
-  await api.tf.setBackend('cpu')
-  for(const [net,key] of [[api.nets.ssdMobilenetv1,'ssd_mobilenetv1'],[api.nets.faceLandmark68Net,'face_landmark_68']]){
-   const {bytes,specs}=win.pesosRostro[key]
-   const data=win.Uint8Array.from(win.atob(bytes),s=>s.charCodeAt(0))
-   net.loadFromWeightMap(api.tf.io.decodeWeights(data.buffer,specs))
-  }
-  delete win.pesosRostro
-  return async img=>{
-   const c=win.document.createElement('canvas')
-   const scale=Math.min(1,800/Math.max(img.width,img.height))
-   c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale)
-   c.getContext('2d').drawImage(img,0,0,c.width,c.height)
-   const faces=await api.detectAllFaces(c,new api.SsdMobilenetv1Options({minConfidence:.48,maxResults:5})).withFaceLandmarks()
-   return Array.from(faces,f=>({score:f.detection.score,points:Array.from(f.landmarks.positions,p=>[p.x/c.width,p.y/c.height])}))
-  }
+  try{
+   await Promise.all([script('rostro/face-api.min.js'),script('rostro/pesos.js')])
+   const api=win.faceapi
+   if(rapido){
+    // La copia de TensorFlow de face-api vive únicamente dentro de este iframe.
+    win.tf={...api.tf}
+    await script('rostro/tf-wasm-1.7.0.js')
+    const bytes=Uint8Array.from(atob(win.binarioTF),c=>c.charCodeAt(0))
+    delete win.binarioTF
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/wasm'}))
+    try{
+     win.tf.wasm.setWasmPath(url)
+     if(!await api.tf.setBackend('wasm'))throw Error('WebAssembly no disponible')
+    }finally{URL.revokeObjectURL(url)}
+    // La versión 1.7 no incluye Fill. Usar el constructor del mismo contexto.
+    api.tf.backend().fill=(shape,value,dtype)=>api.tf.tensor(
+     new win.Float32Array(shape.reduce((a,b)=>a*b,1)).fill(value),shape,dtype)
+   }else await api.tf.setBackend('cpu')
+   for(const [net,key] of [[api.nets.ssdMobilenetv1,'ssd_mobilenetv1'],[api.nets.faceLandmark68Net,'face_landmark_68']]){
+    const {bytes,specs}=win.pesosRostro[key]
+    const data=win.Uint8Array.from(win.atob(bytes),s=>s.charCodeAt(0))
+    net.loadFromWeightMap(api.tf.io.decodeWeights(data.buffer,specs))
+   }
+   delete win.pesosRostro
+   const detectar=async img=>{
+    const c=win.document.createElement('canvas')
+    const scale=Math.min(1,800/Math.max(img.width,img.height))
+    c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale)
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+    const faces=await api.detectAllFaces(c,new api.SsdMobilenetv1Options({minConfidence:.48,maxResults:5})).withFaceLandmarks()
+    return Array.from(faces,f=>({score:f.detection.score,points:Array.from(f.landmarks.positions,p=>[p.x/c.width,p.y/c.height])}))
+   }
+   return {detectar,frame}
+  }catch(error){frame.remove();throw error}
  }
- return {get faces(){return current},async preview(img){
+ async function analizar(img){
+  const rapido=acelerar
+  const carga=ready??=init(rapido)
+  let timeout
+  try{
+   const motor=await Promise.race([carga,new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error('Tiempo de carga del detector agotado')),15000)
+   })])
+   clearTimeout(timeout)
+   if(!rapido)return await motor.detectar(img)
+   return await Promise.race([motor.detectar(img),new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error('Detector acelerado sin respuesta')),15000)
+   })])
+  }catch(error){
+   if(!rapido)throw error
+   if(ready===carga){
+    acelerar=false
+    ready=null
+    carga.then(m=>m.frame.remove(),()=>{})
+    console.warn('Se usará el detector por CPU',error)
+   }
+   return analizar(img)
+  }finally{clearTimeout(timeout)}
+ }
+ return {get faces(){return current},limpiar(){version++;current=null},async preview(img){
   const token=++version
   current=null
   try{
-   let timeout
-   const detect=await Promise.race([ready??=init(),new Promise((_,reject)=>{
-    timeout=setTimeout(()=>reject(Error('Tiempo de carga del detector agotado')),15000)
-   })]).finally(()=>clearTimeout(timeout))
-   const result=await detect(img)
+   const result=await analizar(img)
    if(token===version)current=result
    return result
   }catch(err){console.warn('Detector facial',err);window.detectorError=String(err);return []}
