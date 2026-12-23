@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Transferencia local de Pictoritmo</title>
+<h1>Transferencia local de Pictoritmo</h1>
+<p>Cerrá las otras pestañas de Pictoritmo. Guardá el archivo y la clave por separado. Necesitás ambos para recuperar tus obras y controlar tus publicaciones. No los compartas.</p>
+<button id="guardar">Descargar copia cifrada</button>
+<p>Restaurá solo tu propia copia, antes de usar el taller en el destino. Se cancelará si ya hay obras o datos incompatibles.</p>
+<input type="file" id="archivo" aria-label="Copia cifrada">
+<label>Clave <input id="clave" type="password" autocomplete="off"></label>
+<button id="restaurar">Restaurar</button>
+<pre role="status"></pre>
+<script src="migrar.js"></script>
+</html>
