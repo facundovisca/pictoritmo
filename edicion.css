@@ -113,11 +113,11 @@ body:has(#projectionRoom[open]){overflow:hidden}
   #serie>.seleccion{
     width:min(100%,max(650px,74vw));margin:4vw auto 0;
     grid-template-columns:minmax(0,42fr) minmax(0,58fr);
-    gap:0 6vw;align-items:stretch
+    gap:clamp(24px,2.5vw,48px) 6vw;align-items:baseline
   }
-  #serie>.seleccion article{grid-column:auto;grid-row:span 4;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;padding:0}
-  #serie>.seleccion button{align-self:end}
-  #serie>.seleccion article:nth-child(n+3) button{margin-top:clamp(24px,2.5vw,48px)}
+  /* The first line's baseline tracks the middle of the image, independent of the caption. */
+  #serie>.seleccion article{grid-column:auto;min-width:0;padding:0;line-height:0}
+  #welcome #serie>.seleccion button{display:inline-block;vertical-align:middle}
   #welcome #serie>.seleccion [data-plate="2"]{width:94%}
 }
 @media(max-width:760px){
