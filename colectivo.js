@@ -145,14 +145,42 @@ const colectivo = (() => {
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   }
 
+  panel.insertAdjacentHTML('beforebegin', `
+  <dialog id="compartirObra" class="papel" aria-labelledby="tituloCompartir" aria-describedby="avisoCompartir retiroCompartir">
+    <h2 id="tituloCompartir" tabindex="-1" autofocus>Compartir obra</h2>
+    <p id="avisoCompartir">En el Archivo colectivo se publicará una copia comprimida de la obra junto con su ficha pictórica. Compartila solo si tenés permiso.</p>
+    <label for="firmaObra">Firma o seudónimo <span>(opcional)</span></label>
+    <input id="firmaObra" type="text" maxlength="60" autocomplete="off" placeholder="Anónimo">
+    <p id="retiroCompartir">Para retirar la publicación, necesitás conservar los datos locales de este navegador. Borrar la copia del Archivo personal no retira la publicación.</p>
+    <div>
+      <button type="button" value="cancelar">Cancelar</button>
+      <button type="button" value="publicar">Publicar obra</button>
+    </div>
+  </dialog>`);
+  const compartir = document.getElementById('compartirObra');
+  const firma = document.getElementById('firmaObra');
+  compartir.querySelectorAll('button').forEach(button => {
+    button.onclick = () => compartir.close(button.value);
+  });
+
+  async function solicitarFirma() {
+    compartir.returnValue = '';
+    firma.value = '';
+    compartir.showModal();
+    await new Promise(resolve => compartir.addEventListener('close',resolve,{once:true}));
+    return compartir.returnValue === 'publicar' ? firma.value.trim() : null;
+  }
+
   function control(work, key=prefix + work?.id) {
     const box = document.createElement('div');
     box.className = 'estadoPublicacion';
     const label = document.createElement('small');
-    label.textContent = 'Publicada en el Archivo colectivo';
+    label.setAttribute('role','status');
+    label.textContent = 'Tu obra ya forma parte del Archivo colectivo';
     const button = document.createElement('button');
     box.append(button,label);
     button.type = 'button';
+    button.setAttribute('aria-haspopup','dialog');
     const refresh = () => {
       const published = !!read(key)?.id;
       button.textContent = published ? 'Gestionar publicación' : 'Publicar obra';
@@ -177,8 +205,7 @@ const colectivo = (() => {
           if (previewStarted) preview();
           if (!grid.childElementCount && more.hidden) status.textContent = 'Todavía no hay obras.';
         } else if (work) {
-          const copia = work.copiaGaleria ? 'una copia comprimida' : 'la miniatura';
-          const name = prompt('En el Archivo colectivo serán visibles públicamente '+copia+' de la pintura y su ficha técnica. Publicá solo si tenés permiso. Para retirarla necesitás este navegador y sus datos. Borrar la copia local no retira la publicación.\n\nSeudónimo opcional. Aceptar para publicar o Cancelar para volver.','');
+          const name = await solicitarFirma();
           if (name === null) return;
           const token = saved?.token || Array.from(crypto.getRandomValues(new Uint8Array(32)),
             n=>n.toString(16).padStart(2,'0')).join('');
@@ -195,13 +222,13 @@ const colectivo = (() => {
           const {id} = await call('','POST',token,form);
           localStorage.setItem(key,JSON.stringify({id,token}));
           if (previewStarted) preview();
-          alert('Tu obra está publicada en el Archivo colectivo.');
         }
       } catch (error) {
         alert('No se pudo confirmar la operación. Volvé a intentarlo.\n'+error.message);
       } finally {
         button.disabled = false;
         document.querySelectorAll('.publicacion').forEach(b=>b.dispatchEvent(new Event('actualizar')));
+        if (document.activeElement === document.body) button.focus({preventScroll:true});
       }
     };
     return box;
