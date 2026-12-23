@@ -1,0 +1,5 @@
+--- a/worker.js
++++ b/worker.js
+@@ -2 +2 @@
+-const origins = ['https://facundovisca.github.io', 'http://127.0.0.1:8765'];
++const origins = ['https://facundovisca.github.io', 'https://pictoritmo.js.org', 'http://127.0.0.1:8765'];
