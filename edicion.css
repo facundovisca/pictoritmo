@@ -102,12 +102,16 @@ body:has(#projectionRoom[open]){overflow:hidden}
 #serie>p{max-width:63ch}
 .plates{display:grid;grid-template-columns:1fr 1fr;gap:5vw 8vw;margin-top:5vw}
 .plates img{width:100%;display:block}
+.seleccion img{height:auto}
+.seleccion :is([data-plate="0"],[data-plate="1"]) img{aspect-ratio:2/3;object-fit:cover}
 @media(min-width:761px){
   .plates{grid-template-columns:repeat(12,minmax(0,1fr));gap:5vw 2vw;align-items:center}
   .plates article{grid-column:span 7}
   .plates article:first-child,.plates article:last-child{grid-column:span 5}
   .plates article:nth-child(odd){padding-right:2vw}
   .plates article:nth-child(even){padding-left:2vw}
+  #serie>.seleccion article:nth-child(odd){grid-column:span 5}
+  #serie>.seleccion article:nth-child(even){grid-column:span 7}
 }
 #welcome .plates button{width:100%;cursor:zoom-in}
 .plates h3{font:normal 36px Georgia;margin:14px 0 0}

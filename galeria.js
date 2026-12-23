@@ -51,9 +51,10 @@
     const article = button.closest('article');
     const label = document.createElement('div');
     label.className = 'workCaption';
-    label.textContent = palettes[button.dataset.plate];
+    label.textContent = button.dataset.caption || palettes[button.dataset.plate];
     article.querySelector('h3').after(label);
-    bind(button, button.querySelector('img').alt + ' · ' + label.textContent);
+    const alt = button.querySelector('img').alt;
+    bind(button, button.dataset.caption ? alt : alt + ' · ' + label.textContent);
   }
   for (const button of document.querySelectorAll('#stills button')) bind(button, button.dataset.caption);
 
