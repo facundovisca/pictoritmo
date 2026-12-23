@@ -103,15 +103,28 @@ body:has(#projectionRoom[open]){overflow:hidden}
 .plates{display:grid;grid-template-columns:1fr 1fr;gap:5vw 8vw;margin-top:5vw}
 .plates img{width:100%;display:block}
 .seleccion img{height:auto}
-.seleccion :is([data-plate="0"],[data-plate="1"]) img{aspect-ratio:2/3;object-fit:cover}
+#welcome #serie>.seleccion button{display:block;padding:0}
 @media(min-width:761px){
   .plates{grid-template-columns:repeat(12,minmax(0,1fr));gap:5vw 2vw;align-items:center}
   .plates article{grid-column:span 7}
   .plates article:first-child,.plates article:last-child{grid-column:span 5}
   .plates article:nth-child(odd){padding-right:2vw}
   .plates article:nth-child(even){padding-left:2vw}
-  #serie>.seleccion article:nth-child(odd){grid-column:span 5}
-  #serie>.seleccion article:nth-child(even){grid-column:span 7}
+  #serie>.seleccion{
+    width:min(100%,max(650px,74vw));margin:4vw auto 0;
+    grid-template-columns:minmax(0,42fr) minmax(0,58fr);
+    gap:0 6vw;align-items:stretch
+  }
+  #serie>.seleccion article{grid-column:auto;grid-row:span 4;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;padding:0}
+  #serie>.seleccion button{align-self:end}
+  #serie>.seleccion article:nth-child(n+3) button{margin-top:clamp(24px,2.5vw,48px)}
+  #welcome #serie>.seleccion [data-plate="2"]{width:94%}
+}
+@media(max-width:760px){
+  #serie>.seleccion{gap:24px;margin-top:28px}
+  #serie>.seleccion article{width:96%;justify-self:center}
+  #serie>.seleccion article:nth-child(odd){width:max(78%,min(100%,250px))}
+  #serie>.seleccion article:last-child{width:88%}
 }
 #welcome .plates button{width:100%;cursor:zoom-in}
 .plates h3{font:normal 36px Georgia;margin:14px 0 0}
