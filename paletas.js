@@ -26,6 +26,9 @@
         sample.title = ua.tones[random ? index : palette.selectedIndex - 1][0];
       });
       text = random ? 'Al pintar se sortea el tono del papel. El carbón se mantiene.' : '';
+    } else if (palette.value === 'origen') {
+      tones.hidden = !tones.childElementCount;
+      text = tones.hidden ? 'Elegí una imagen para ver sus colores.' : '';
     } else if (random) {
       text = 'Colores orientativos. Al pintar se sortea una paleta de ' + language.value + '.';
     } else if (language.value === 'Realismo' && palette.value === 'Natural') {
@@ -33,7 +36,7 @@
       tones.hidden = !ready;
       text = ready ? 'Colores de la referencia.' : 'Elegí una referencia para ver sus colores.';
     } else if (watercolor) {
-      const pigments = ya[palette.selectedIndex - 1][1];
+      const pigments = ya.find(([name]) => name === palette.value)?.[1];
       if (pigments) text = pigments.split(' ').join(' · ');
     }
     if (text !== note.textContent) note.textContent = text;
