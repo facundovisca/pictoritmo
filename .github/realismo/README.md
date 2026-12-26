@@ -1,6 +1,6 @@
 ﻿# Realismo · Ensayo 08
 
-El taller usa 08B con el relieve del 03. Para reproducir las variantes históricas, el comparador desactiva el 08B del taller antes del primer gesto. La prueba con --integrado usa el taller sin inyección y compara el PNG con el de --masas. Se necesita Node 22 y Chrome en Windows. Para las láminas se usa Python con Pillow.
+El taller usa Realismo 09E. Este ensayo hist?rico desactiva la jerarqu?a del 09E para reproducir el 08. La opci?n --integrado compara el n?cleo 08B incluido en el taller con el PNG de --masas. Se necesita Node 22 y Chrome en Windows. Para las láminas se usa Python con Pillow.
 
 Desde esta carpeta, colocar fotos propias en fotos/ con los nombres indicados y extensión de imagen. El visor usa los seis identificadores. El render admite subconjuntos.
 

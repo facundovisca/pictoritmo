@@ -16,7 +16,7 @@ for(const id of process.argv.slice(2).filter(x=>!x.startsWith("--"))){
  await wait("document.getElementById('preview').hidden&&P===29173")
  console.log(id,await ev("[z,L,Na.name,_a.value,ue]"))
  const integrado=process.argv.includes('--integrado')
- if(!integrado)await ev('realismo08=null')
+ await ev('realismo08='+(integrado?'relieveRealismo.preparar08()':'null')+';true')
  if(!integrado&&!process.argv.includes('--base'))await ev(fs.readFileSync('volumen08.js','utf8'))
  if(!integrado&&process.argv.includes('--masas'))await ev(fs.readFileSync('masas08.js','utf8'))
  const [n,data]=await ev(`(async()=>{let i=0;while(D<5){be(500,100);if(++i>2000)throw Error('timeout');await new Promise(r=>setTimeout(r,0))}return [T,k.canvas.toDataURL().split(',')[1]]})()`)

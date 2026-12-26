@@ -47,7 +47,7 @@ window.relieveRealismo=(()=>{
   if(va==='Realismo'&&!Ia&&Ce?.finished)return mascara(O[4],z,L)
  }
  // 08B. Cada obra calcula su propio mapa de luz antes del primer gesto.
- function preparar(){
+ function preparar08(){
   const hist=new Uint32Array(256)
   for(const v of nt[1])hist[Math.round(v)]++
   function percentil(p){
@@ -120,5 +120,117 @@ window.relieveRealismo=(()=>{
   }
   return {pigmento,proponer,cargar}
  }
- return {terminar,exportar,preparar}
+ // Detectar crestas y surcos continuos. Un escalón, un punto o una rampa no bastan.
+ function detalle09(w,h,valor){
+  const r=Math.max(2,Math.round(Math.min(w,h)*.004))
+  const salida=new Float32Array(w*h)
+  const suave=v=>v<=0?0:v>=1?1:v*v*(3-2*v)
+  const ejes=[[1,w],[w,1],[w+1,w-1],[w-1,w+1]]
+  for(let y=r;y<h-r;y++)for(let x=r;x<w-r;x++){
+   const i=y*w+x,v=valor[i]
+   let mejor=0
+   for(const [normal,tangente] of ejes){
+    const a=v-valor[i-r*normal],b=v-valor[i+r*normal]
+    if(a*b<=0)continue
+    const fuerza=Math.min(Math.abs(a),Math.abs(b))
+    const d=Math.max(1,Math.round(r*.6))*tangente
+    const deriva=Math.max(Math.abs(v-valor[i-d]),Math.abs(v-valor[i+d]))
+    mejor=Math.max(mejor,suave((fuerza-3)/18)*suave(1-deriva/(fuerza+2)))
+   }
+   salida[i]=mejor
+  }
+  // Proteger también el ancho de la huella que rodea a una línea fina.
+  const zona=new Float32Array(w*h)
+  for(let i=0;i<salida.length;i++)if(salida[i]>.04){
+   const d=Math.max(1,Math.floor(r/2))
+   for(let a=-d;a<=d;a++)for(let b=-d;b<=d;b++){
+    const j=i+a*w+b
+    zona[j]=Math.max(zona[j],salida[i]*((a||b) ? .7 : 1))
+   }
+  }
+  return zona
+ }
+ ﻿function mapa09(w,h,planos){
+  const n=w*h, r=Math.max(2,Math.round(Math.min(w,h)*.026))
+  function media(a,d){
+   const s=new Float64Array((w+1)*(h+1)),out=new Float32Array(n),stride=w+1
+   for(let y=0;y<h;y++){
+    let fila=0
+    for(let x=0;x<w;x++){
+     fila+=a[y*w+x]
+     s[(y+1)*stride+x+1]=fila+s[y*stride+x+1]
+    }
+   }
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const l=Math.max(0,x-d),b=Math.min(w,x+d+1),t=Math.max(0,y-d),u=Math.min(h,y+d+1)
+    out[y*w+x]=(s[u*stride+b]-s[t*stride+b]-s[u*stride+l]+s[t*stride+l])/((b-l)*(u-t))
+   }
+   return out
+  }
+  const valor=planos[2],masa=media(valor,r*2)
+  const energia=media(valor.map((v,i)=>Math.min(80,Math.abs(v-masa[i]))),r)
+  const entorno=media(energia,4*r)
+  const suave=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
+  // El contraste concentrado pesa más que una trama que se repite por todo el campo.
+  const fuerza=energia.map((v,i)=>v+.85*(v-entorno[i]))
+  const muestra=[]
+  for(let i=0;i<n;i+=13)muestra.push(fuerza[i])
+  muestra.sort((a,b)=>a-b)
+  const q=p=>muestra[Math.floor(p*muestra.length)]
+  const bajo=q(.38),alto=q(.97)
+  let actividad=suave((alto-bajo-3)/9)
+  {
+   // Exigir que una parte de la variación sobreviva al agrupar los planos.
+   function varianza(a){
+    let suma=0,cuadrados=0
+    for(const x of a){suma+=x;cuadrados+=x*x}
+    return Math.max(0,cuadrados/n-(suma/n)**2)
+   }
+   const proporcion=varianza(masa)/Math.max(1,varianza(planos[4]||valor))
+   if(proporcion<.14)actividad=0
+  }
+  const foco=media(fuerza.map(v=>suave((v-bajo)/Math.max(1,alto-bajo))),r)
+  return {foco,actividad,masa}
+ }
+ // 09E. Mantener el 08B cuando predomina una textura uniforme.
+ function preparar(){
+  const {foco,actividad,masa}=mapa09(z,L,nt)
+  const base=preparar08(), indice=(x,y)=>Math.max(0,Math.min(L-1,Math.round(y)))*z+Math.max(0,Math.min(z-1,Math.round(x)))
+  if(!actividad)return base
+  const a=actividad*.76,b=actividad*.6
+  const detalle=detalle09(z,L,nt[4])
+  const limite=v=>Math.max(0,Math.min(255,v))
+  return {
+   pigmento(c,x,y){
+    const p=base.pigmento(c,x,y),i=indice(x,y),f=foco[i]
+    const descanso=a*(1-f)*(1-f),acento=b*f
+    const v=nt[2][i],contraste=v-masa[i]
+    const margen=Math.min(1,Math.max(0,Math.min(v,255-v)/78))
+    const luz=acento*23*Math.tanh(contraste/28)*margen
+    const sombra=b*Math.max(0,c[1]-p[1])*.78
+    const linea=D>=2?detalle[i]:0
+    const mezcla=(1-linea)*descanso*.78*(1/(1+Math.abs(contraste)/30))
+    for(let k=0;k<3;k++){
+     const plano=O[0][4*i+k]
+     p[k]=limite(p[k]+mezcla*(plano-p[k])+linea*16*Math.tanh((nt[4][i]-nt[2][i])/24)+luz+sombra*(1-.6*f))
+    }
+    return p
+   },
+   proponer(t){
+    if(!base.proponer(t))return false
+    if(D<1||t.repair||t.facial||t.dab||t.broad)return true
+    const p=t.pts[0],i=indice(p.x,p.y),f=foco[i]
+    const linea=D>=2?detalle[i]:0
+    if(linea<.2&&D>=3&&a*(1-f)>.68&&ot[3].strength[i]<38)return false
+    t.size*=(1+.85*a*(1-f)**2*(1-linea)-.24*b*f)*(1-.32*linea)
+    t.foco09=b*f
+    return true
+   },
+   cargar(t){
+    base.cargar(t)
+    if(t.foco09)for(let j=0;j<t.loads.length;j++)t.loads[j]*=1+.65*t.foco09
+   }
+  }
+ }
+ return {terminar,exportar,preparar,preparar08}
 })()
