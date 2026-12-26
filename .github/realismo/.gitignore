@@ -1,0 +1,4 @@
+fotos/
+*.png
+*.json
+__pycache__/
