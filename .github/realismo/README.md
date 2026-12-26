@@ -1,6 +1,6 @@
 ﻿# Realismo · Ensayo 08
 
-El taller carga el 03. Los ensayos se inyectan en Chrome solo durante las pruebas. Se necesita Node 22 y Chrome en Windows. Para las láminas se usa Python con Pillow.
+El taller usa 08B con el relieve del 03. Para reproducir las variantes históricas, el comparador desactiva el 08B del taller antes del primer gesto. La prueba con --integrado usa el taller sin inyección y compara el PNG con el de --masas. Se necesita Node 22 y Chrome en Windows. Para las láminas se usa Python con Pillow.
 
 Desde esta carpeta, colocar fotos propias en fotos/ con los nombres indicados y extensión de imagen. El visor usa los seis identificadores. El render admite subconjuntos.
 
@@ -8,6 +8,7 @@ Desde esta carpeta, colocar fotos propias en fotos/ con los nombres indicados y 
     node ensayo08.cjs --base retrato mar reserva07c felino camara reserva06f
     node ensayo08.cjs retrato mar reserva07c felino camara reserva06f
     node ensayo08.cjs --masas retrato mar reserva07c felino camara reserva06f
+    node ensayo08.cjs --integrado retrato mar reserva07c felino camara reserva06f
     python comparar08.py retrato mar reserva07c
     python comparar08.py felino camara reserva06f
     node visor08.cjs

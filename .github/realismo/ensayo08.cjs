@@ -1,4 +1,4 @@
-﻿const fs=require('fs'),path=require('path')
+const fs=require('fs'),path=require('path')
 process.chdir(__dirname)
 require('./chrome.cjs')(async({open,ev,wait,call})=>{
 for(const id of process.argv.slice(2).filter(x=>!x.startsWith("--"))){
@@ -15,10 +15,18 @@ for(const id of process.argv.slice(2).filter(x=>!x.startsWith("--"))){
  await ev("labFixed=()=>true;document.getElementById('begin').click();true")
  await wait("document.getElementById('preview').hidden&&P===29173")
  console.log(id,await ev("[z,L,Na.name,_a.value,ue]"))
- if(!process.argv.includes('--base'))await ev(fs.readFileSync('volumen08.js','utf8'))
- if(process.argv.includes('--masas'))await ev(fs.readFileSync('masas08.js','utf8'))
+ const integrado=process.argv.includes('--integrado')
+ if(!integrado)await ev('realismo08=null')
+ if(!integrado&&!process.argv.includes('--base'))await ev(fs.readFileSync('volumen08.js','utf8'))
+ if(!integrado&&process.argv.includes('--masas'))await ev(fs.readFileSync('masas08.js','utf8'))
  const [n,data]=await ev(`(async()=>{let i=0;while(D<5){be(500,100);if(++i>2000)throw Error('timeout');await new Promise(r=>setTimeout(r,0))}return [T,k.canvas.toDataURL().split(',')[1]]})()`)
  if(!await ev("!!window.relieveRealismo"))throw Error("Falta el ensayo 03")
+ if(integrado){
+  const esperado=fs.readFileSync('masas08-'+id+'.png')
+  if(!Buffer.from(data,'base64').equals(esperado))throw Error('Diferencia en '+id)
+  console.log(id,n,'PNG idéntico al ensayo 08B')
+  continue
+ }
  const info={n,...await ev('window.stats08||{}')}
  console.log(id,info)
  const ruta=(process.argv.includes('--base')?'base08-':process.argv.includes('--masas')?'masas08-':'volumen08-')+id
