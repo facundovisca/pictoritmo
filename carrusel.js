@@ -86,6 +86,7 @@ const carruseles = (() => {
     };
   }
   return {
+    portadaPersonal:crear('laminasPersonales',0,'Tus obras'),
     inicio:crear('laminasInicio',0,'Últimas obras'),
     colectivo:crear('mosaico',240,'Archivo colectivo'),
     personal:crear('gallery',260,'Archivo personal')

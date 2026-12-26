@@ -231,7 +231,7 @@ const visorColectivo = (() => {
     button.setAttribute('aria-haspopup','dialog');
   }
   return {registrar,abrir(link,withInfo=false) {
-    track = link.closest('#mosaico, #laminasInicio, #gallery');
+    track = link.closest('#mosaico, #laminasInicio, #laminasPersonales, #gallery');
     links = entries();
     index = -1;
     additions.observe(track,{childList:true});

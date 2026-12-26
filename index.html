@@ -311,15 +311,14 @@
       }
     </style>
     <link rel="stylesheet" href="taller.css?v=1.3.2">
-  <link rel="stylesheet" href="edicion.css?rev=obras-06">
-  <link rel="stylesheet" href="experiencia.css?rev=compartir-obra">
-  <link rel="stylesheet" href="carrusel.css?v=1.2.0"></head>
+  <link rel="stylesheet" href="edicion.css?rev=taller-02">
+  <link rel="stylesheet" href="experiencia.css?rev=avisos-archivo">
+  <link rel="stylesheet" href="carrusel.css?rev=personales"></head>
   <body>
     <section id="welcome">
 <nav aria-label="Navegación principal">
   <a href="#inicio" class="signature">Facundo Visca <small>/ 2026</small></a>
   <a href="#inicio">Inicio</a>
-  <a href="#obras">Obras</a>
   <a href="#taller" id="workshopLink">Taller</a>
   <a href="#archivo" id="personal" aria-haspopup="dialog">Archivo personal</a>
   <a href="#colectivo" id="verColectivo" aria-haspopup="dialog">Archivo colectivo</a>
@@ -365,7 +364,10 @@
   <p>Seguí una misma forma a través de las cuatro obras. ¿Dónde la construye el color, dónde la sostiene una línea y dónde aparece el papel?</p>
   <div class="plates"></div>
 </section>
-</section><div class="end"><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
+</section><div class="end">
+  <div><small>02 / El taller</small><p>Un espacio de experimentación pictórica en el que el visitante puede proporcionar una referencia visual, seleccionar un lenguaje y una paleta cromática, y contemplar su interpretación algorítmica.</p><button id="again">Ingresar al taller ↗</button></div>
+  <img src="obras/taller-realismo.webp" width="1710" height="1200" loading="lazy" decoding="async" alt="Naturaleza muerta en proceso en el taller de pictoritmo, con los controles de Realismo, paleta y velocidad visibles.">
+</div>
 <section class="archivoInicio" aria-labelledby="tituloPersonal">
   <small>03 / Archivo personal</small>
   <div>
@@ -373,6 +375,9 @@
     <p>Un espacio que conserva el registro de tus interpretaciones, tus decisiones cromáticas y tus valoraciones durante la experiencia con pictoritmo. Desde este archivo podés revisitar tus obras y compartirlas voluntariamente con otros espectadores.</p>
     <a class="explorar" href="#archivo" aria-haspopup="dialog" aria-controls="archive">Explorar mi archivo</a>
     <p class="notaArchivo">Tu archivo personal se conserva localmente en este navegador.</p>
+  </div>
+  <div id="obrasLocales" hidden>
+    <div id="laminasPersonales" role="group" aria-label="Tus obras guardadas"></div>
   </div>
 </section>
 <section class="archivoInicio" aria-labelledby="tituloParticipacion">
@@ -445,7 +450,7 @@
 </dialog>
 </section>
 <dialog id="projectionRoom" aria-label="Proceso pictórico ampliado"></dialog>
-<script src="portada.js"></script>
+<script src="portada.js?rev=ciclo"></script>
 <dialog id="plate" aria-labelledby="plateLabel">
   <form method="dialog"><button type="button" id="zoomPlate" aria-pressed="false">Ver detalle</button><button>Cerrar</button></form>
   <div id="plateWindow" tabindex="0" aria-label="Obra ampliada"><img alt=""></div>
@@ -761,19 +766,19 @@
     </div>
     </div>
   </dialog>
-  <script src="visor.js?rev=carrusel"></script>
+  <script src="visor.js?rev=personales"></script>
   <script src="experiencia.js?rev=ajustar"></script>
-  <script src="carrusel.js?v=1.2.0"></script>
+  <script src="carrusel.js?rev=personales"></script>
   <script src="corazones.js"></script>
-  <script src="colectivo.js?rev=compartir-obra"></script>
-  <script src="fichas.js?rev=carrusel"></script>
+  <script src="colectivo.js?rev=avisos-archivo"></script>
+  <script src="fichas.js?rev=avisos-archivo"></script>
   <style>
     body:not(.soloPaleta) #capasInfo, body.soloPaleta :is(#advanced, #memoryStory, #brushPanel) {
       display: none !important;
     }
   </style>
   <script src="origen.js?v=1"></script>
-  <script src="taller.js?rev=carbonilla-05"></script>
+  <script src="taller.js?rev=acciones-personales"></script>
   <script src="carbonilla.js?rev=05"></script>
   <script src="acuarela.js?rev=bordes-08"></script>
   <script src="impresionismo.js?rev=rostro-local" data-acelerar-rostro></script>
@@ -786,6 +791,7 @@
   <script src="paletas.js?rev=origen-1"></script>
   <script src="memoria.js?v=1.1.0"></script>
   <script src="galeria.js?rev=obras-02"></script>
-  <script src="navegacion.js?v=1.1.0"></script></body>
+  <script src="navegacion.js?v=1.1.0"></script>
+  <script src="personales.js?rev=avisos-archivo"></script></body>
 </html>
 

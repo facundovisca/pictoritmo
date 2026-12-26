@@ -1,13 +1,13 @@
 .recorrido {position:relative;min-width:0;--margen:clamp(14px,3vw,32px);--eje:140px}
 #colectivo .recorrido {--margen:clamp(16px,4vw,48px);--eje:125px}
-#ultimasObras .recorrido {--margen:5vw;--eje:clamp(100px,12vw,210px)}
-#laminasInicio {--columnas:4}
-@media(max-width:760px){#laminasInicio {--columnas:2}}
+:is(#ultimasObras,#obrasLocales) .recorrido {--margen:5vw;--eje:clamp(100px,12vw,210px)}
+#laminasInicio,#laminasPersonales {--columnas:4}
+@media(max-width:760px){#laminasInicio,#laminasPersonales {--columnas:2}}
 @media(max-width:480px){
-  #laminasInicio {--columnas:1}
-  #ultimasObras .recorrido {--eje:var(--centro,30vh)}
+  #laminasInicio,#laminasPersonales {--columnas:1}
+  :is(#ultimasObras,#obrasLocales) .recorrido {--eje:var(--centro,30vh)}
 }
-:is(#gallery,#mosaico,#laminasInicio).deslizable {
+:is(#gallery,#mosaico,#laminasInicio,#laminasPersonales).deslizable {
   grid-template-columns:none;
   grid-auto-flow:column;
   grid-auto-columns:var(--ancho-obra);

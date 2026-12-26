@@ -171,7 +171,48 @@ const colectivo = (() => {
     return compartir.returnValue === 'publicar' ? firma.value.trim() : null;
   }
 
-  function control(work, key=prefix + work?.id) {
+  function aviso(titulo, texto, {eliminar=false, enlace}={}) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'papel avisoArchivo';
+    dialog.setAttribute('aria-label',titulo);
+    dialog.innerHTML = `<h2></h2><p></p><form method="dialog">
+      <button value="cerrar" autofocus></button>
+      <button value="eliminar" type="submit">Eliminar copia</button>
+    </form>`;
+    dialog.querySelector('h2').textContent = titulo;
+    dialog.querySelector('p').textContent = texto;
+    dialog.querySelector('button').textContent = eliminar ? 'Cancelar' : 'Cerrar';
+    dialog.querySelector('[value=eliminar]').hidden = !eliminar;
+    if (enlace) {
+      const input = document.createElement('input');
+      input.readOnly = true;
+      input.value = enlace;
+      input.setAttribute('aria-label','Enlace público');
+      input.onclick = () => input.select();
+      dialog.querySelector('form').before(input);
+    }
+    document.body.append(dialog);
+    return new Promise(resolve => {
+      dialog.onclose = () => {
+        dialog.remove();
+        resolve(dialog.returnValue === 'eliminar');
+      };
+      dialog.showModal();
+      if (enlace) dialog.querySelector('input').select();
+    });
+  }
+
+  async function eliminarCopia(article,remove) {
+    if (!await aviso('¿Eliminar esta copia?', 'Se borrarán la obra y su valoración de este navegador. Si la publicaste, seguirá visible en el Archivo colectivo.', {eliminar:true})) return;
+    article.inert = true;
+    try { await remove(); }
+    catch {
+      article.inert = false;
+      await aviso('No se pudo eliminar la copia','Volvé a intentarlo desde el Archivo personal.');
+    }
+  }
+
+  function control(work, key=prefix + work?.id, soloPublicar=false) {
     const box = document.createElement('div');
     box.className = 'estadoPublicacion';
     const label = document.createElement('small');
@@ -183,8 +224,9 @@ const colectivo = (() => {
     button.setAttribute('aria-haspopup','dialog');
     const refresh = () => {
       const published = !!read(key)?.id;
-      button.textContent = published ? 'Gestionar publicación' : 'Publicar obra';
-      label.hidden = !published;
+      button.textContent = published ? (soloPublicar ? 'Publicada' : 'Gestionar publicación') : 'Publicar obra';
+      if (soloPublicar) button.disabled = published;
+      label.hidden = soloPublicar || !published;
     };
     refresh();
     button.addEventListener('actualizar',refresh);
@@ -194,6 +236,7 @@ const colectivo = (() => {
       try {
         const saved = read(key);
         if (saved?.id) {
+          if (soloPublicar) return;
           const dialog = document.getElementById('gestionPublica');
           dialog.returnValue = '';
           const decision = new Promise(resolve => dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true}));
@@ -224,7 +267,10 @@ const colectivo = (() => {
           if (previewStarted) preview();
         }
       } catch (error) {
-        alert('No se pudo confirmar la operación. Volvé a intentarlo.\n'+error.message);
+        const red = error instanceof TypeError || error.name === 'TimeoutError';
+        await aviso('No se pudo confirmar la operación', red
+          ? 'No pudimos conectar con el Archivo colectivo. Tu copia personal se conserva. Volvé a intentarlo más tarde.'
+          : error.message);
       } finally {
         button.disabled = false;
         document.querySelectorAll('.publicacion').forEach(b=>b.dispatchEvent(new Event('actualizar')));
@@ -271,7 +317,7 @@ const colectivo = (() => {
         try {
           await navigator.clipboard.writeText(link.href);
           share.textContent = 'Enlace copiado';
-        } catch { prompt('Copiá el enlace público de la imagen',link.href); }
+        } catch { await aviso('Enlace de la obra','Copiá este enlace para compartir la imagen.',{enlace:link.href}); }
       };
       actions.append(ficha,share);
       article.append(actions);
@@ -370,5 +416,5 @@ const colectivo = (() => {
     slot.hidden = !work;
     if (work) slot.append(control(work));
   }
-  return {control,archivar,resultado};
+  return {control,archivar,resultado,eliminarCopia,publicar:work=>control(work,undefined,true)};
 })();

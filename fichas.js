@@ -75,12 +75,7 @@ const fichas = (() => {
     state.className = 'estadoPersonal';
     state.setAttribute('role','status');
     state.textContent = votes.dataset.valorada === 'true' ? 'Valoración registrada' : 'Sin valorar';
-    const del = action('Eliminar del Archivo personal',async () => {
-      if (!confirm('¿Eliminar esta copia y su valoración de este navegador? Si está publicada, seguirá en el Archivo colectivo.')) return;
-      article.inert = true;
-      try { await remove(); }
-      catch { article.inert = false; alert('No se pudo eliminar la obra.'); }
-    });
+    const del = action('Eliminar del Archivo personal',() => colectivo.eliminarCopia(article,remove));
     del.className = 'eliminarLocal';
     manage.append(del);
     const date = document.createElement('small');

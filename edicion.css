@@ -80,23 +80,23 @@ body:has(#projectionRoom[open]){overflow:hidden}
 #welcome .archivoInicio p{max-width:63ch}
 #welcome .archivoInicio .explorar{display:inline-block;font:16px system-ui}
 #welcome .archivoInicio .notaArchivo{font:14px/1.5 system-ui;color:#675e55;margin:14px 0 0}
-#ultimasObras{grid-column:1/-1;margin-top:clamp(36px,5vw,90px)}
-#laminasInicio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 2vw}
-#laminasInicio article:only-child{grid-column:2/span 2}
-#welcome #laminasInicio a{display:block;padding:0;cursor:zoom-in}
-#laminasInicio img{display:block;width:100%;height:clamp(200px,24vw,420px);object-fit:contain}
-#welcome #laminasInicio p{font:13px/1.55 system-ui;overflow-wrap:anywhere;border-top:1px solid #cec7bb;padding-top:10px;margin:14px 0 0}
+#ultimasObras,#obrasLocales{grid-column:1/-1;margin-top:clamp(36px,5vw,90px)}
+:is(#laminasInicio,#laminasPersonales){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 2vw}
+:is(#laminasInicio,#laminasPersonales) article:only-child{grid-column:2/span 2}
+#welcome :is(#laminasInicio,#laminasPersonales) a{display:block;padding:0;cursor:zoom-in}
+:is(#laminasInicio,#laminasPersonales) img{display:block;width:100%;height:clamp(200px,24vw,420px);object-fit:contain}
+#welcome :is(#laminasInicio,#laminasPersonales) p{font:13px/1.55 system-ui;overflow-wrap:anywhere;border-top:1px solid #cec7bb;padding-top:10px;margin:14px 0 0}
 #welcome #ultimasObras>p{font:italic 21px/1.4 Georgia;max-width:46ch;margin:0}
 #welcome #ultimasObras button{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){
   .archivoInicio{display:block}
   .archivoInicio h2{margin-top:20px}
-  #laminasInicio{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
-  #laminasInicio article:only-child{grid-column:1/-1}
+  :is(#laminasInicio,#laminasPersonales){grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4vw}
+  :is(#laminasInicio,#laminasPersonales) article:only-child{grid-column:1/-1}
 }
 @media(max-width:480px){
-  #laminasInicio{grid-template-columns:1fr}
-  #laminasInicio img{height:auto;max-height:65vh}
+  :is(#laminasInicio,#laminasPersonales){grid-template-columns:1fr}
+  :is(#laminasInicio,#laminasPersonales) img{height:auto;max-height:65vh}
 }
 #serie h2{font:normal clamp(42px,6vw,100px)/1 Georgia;letter-spacing:-.05em;margin:24px 0}
 #serie>p{max-width:63ch}
@@ -129,8 +129,20 @@ body:has(#projectionRoom[open]){overflow:hidden}
 #welcome .plates button{width:100%;cursor:zoom-in}
 .plates h3{font:normal 36px Georgia;margin:14px 0 0}
 #welcome article p{max-width:50ch;font-size:16px;margin:8px 0}
-.end{justify-content:space-between}
-#welcome .end p{font:26px/1.35 Georgia}
+.end{display:grid;grid-template-columns:minmax(0,1fr) 52%;gap:4vw;align-items:center;padding:5vw 0}
+.end>img{display:block;width:100%;height:auto}
+@media(min-width:961px){
+  .end{padding-inline:3vw}
+  .end>div{justify-self:center}
+  /* El texto determina la altura de la fila. La captura conserva su proporción. */
+  .end>img{height:0;min-height:100%;object-fit:contain;transform:scale(1.1)}
+}
+#welcome .end p{font:clamp(21px,2.1vw,30px)/1.35 Georgia;max-width:35ch}
+@media(max-width:960px){
+  .end{display:block}
+  #welcome .end p{max-width:48ch;font-size:clamp(22px,3vw,26px)}
+  .end>img{margin-top:32px}
+}
 #project,#plate,#archive{background:#f0ede5;color:#211f1c;color-scheme:light;--ivory:#211f1c;--ink:#f0ede5;--line:#cec7bb;--muted:#60594f}
 #welcome nav a[aria-current="page"],#welcome .readingLinks a{
   color:#85432e;text-decoration:underline;text-underline-offset:5px;
@@ -223,7 +235,7 @@ body:has(#project[open]){overflow:hidden}
 .cover figcaption{gap:6px;font-size:12px}
 .plates{grid-template-columns:1fr;gap:36px}
 #serie,.end,.archivoInicio{padding:48px 0}
-.end{display:block}
+.end{display:block;padding:40px 0}
 #app #samples{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
 #app #samples button{font-size:12px;padding:2px 2px 4px}
 #app #samples img{height:clamp(44px,10vw,66px)}
@@ -240,3 +252,11 @@ body:has(#project[open]){overflow:hidden}
 @media(max-width:460px){#app #samples{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:365px){#welcome nav{column-gap:5px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#welcome #enter{transition:none}}
+
+#welcome #laminasPersonales article>button{display:block;width:100%;padding:0;cursor:zoom-in}
+#laminasPersonales article{display:flex;flex-direction:column}
+#welcome .accionesPersonales{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:auto;padding-top:8px}
+#welcome .accionesPersonales button{font:500 13px system-ui;padding:9px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#welcome .accionesPersonales>button{color:#894335}
+#welcome .accionesPersonales button:disabled{color:#777;cursor:default;text-decoration:none}
+#obrasLocales[hidden]{display:none}

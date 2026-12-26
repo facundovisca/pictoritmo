@@ -42,41 +42,58 @@
       : 'Registro ' + String(index + 1).padStart(2, '0') + ' / ' + times.length;
   }
 
+
+  // El reloj avanza también durante la suspensión de una pestaña.
+  const cycle = times[last] + 3200;
+  const key = 'pictoritmo:portada:1034188455';
+  let origin = Date.now(), timer, preload;
+  function remember() {
+    try {
+      sessionStorage.setItem(key, JSON.stringify({origin,playing,position,automatic}));
+    } catch { /* Almacenamiento opcional. */ }
+  }
   function pause() {
+    clearTimeout(timer);
     revision++;
     playing = false;
     play.textContent = position === last ? 'Reproducir proceso' : 'Continuar';
+    remember();
   }
-
-  function still() {
-    render(poster, last);
-    pause();
-  }
-
-  async function run(start) {
+  function sync() {
+    clearTimeout(timer);
     const token = ++revision;
+    if (!playing || document.hidden) return;
+    const elapsed = Math.max(0,Date.now()-origin) % cycle;
+    const next = times.findIndex(time => time > elapsed);
+    const i = next < 0 ? last : next-1;
+    const delay = (times[i+1] ?? cycle) - elapsed;
+    timer = setTimeout(sync, Math.ceil(delay));
+    const frame = index => {
+      if (index === last) return poster;
+      const img = new Image(680,850);
+      img.src = 'obras/realismo-1034188455-' + index + '.webp';
+      return img;
+    };
+    if (position !== i) {
+      const img = preload?.index === i ? preload.image : frame(i);
+      img.decode().then(() => {
+        if (token !== revision) return;
+        render(img,i);
+        notice.textContent = '';
+      }).catch(() => {
+        if (token === revision) notice.textContent = 'Cargando el próximo registro…';
+      });
+    }
+    const index = (i+1) % times.length;
+    if (preload?.index !== index) preload = {index,image:frame(index)};
+  }
+  function run(start) {
+    if (start != null) origin = Date.now()-times[start];
     playing = true;
     play.textContent = 'Pausar';
     notice.textContent = '';
-    // Un solo registro por adelantado. Nunca saltar capturas para recuperar tiempo.
-    for (let i = start; i <= last; i++) {
-      const next = i === last ? poster : new Image(680, 850);
-      if (i !== last) next.src = 'obras/realismo-1034188455-' + i + '.webp';
-      const delay = i === start ? 0 : times[i] - times[i - 1];
-      const began = performance.now();
-      try {
-        await Promise.all([next.decode(), new Promise(resolve => setTimeout(resolve, delay))]);
-      } catch {
-        if (token !== revision) return;
-        still();
-        notice.textContent = 'No se pudo cargar el proceso. Podés volver a reproducirlo.';
-        return;
-      }
-      if (token !== revision) return;
-      if (automatic && performance.now() - began > delay + 2500) return still();
-      render(next, i);
-    }
-    pause();
+    remember();
+    sync();
   }
 
   function preferStill() {
@@ -92,7 +109,10 @@
   // Sustituir esos manejadores al terminar la carga sin editar el motor.
   function controls() {
     figure.ontoggle = null;
-    play.onclick = () => playing ? pause() : manual(position === last ? 0 : position + 1);
+    play.onclick = () => {
+      if (playing) { automatic = false; pause(); }
+      else manual(position === last ? 0 : position + 1);
+    };
     document.getElementById('restartFilm').onclick = () => manual(0);
     enlarge.onclick = () => {
       if (room.open) return room.close();
@@ -114,7 +134,6 @@
     slot.append(figure);
     slot.style.height = '';
     enlarge.textContent = 'Ampliar obra';
-    if (fromStudy) pause();
     (fromStudy ? study : enlarge).focus({preventScroll:true});
     fromStudy = false;
   };
@@ -130,21 +149,36 @@
     frame.dataset.caption = 'Realismo · Natural · ' + elapsed + ' desde el inicio del registro';
     document.getElementById('stills').append(frame);
   }
+  function preference() {
+    if (!automatic) return;
+    if (preferStill()) {
+      render(poster,last);
+      pause();
+    } else if (!playing) run(0);
+  }
   document.addEventListener('DOMContentLoaded', () => {
     controls();
-    document.getElementById('enter').addEventListener('click', pause);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) pause();
-    });
-    document.addEventListener('toggle', event => {
-      if (event.target.matches('dialog[open]') && event.target !== room) pause();
-    }, true);
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(key)); } catch {}
+    if (saved && Number.isFinite(saved.origin) && saved.origin <= Date.now()) {
+      origin = saved.origin;
+      automatic = saved.automatic;
+      if (saved.playing && (!automatic || !preferStill())) run();
+      else if (!automatic) {
+        const i = saved.position;
+        if (i === last) pause();
+        else {
+          playing = false;
+          const token = revision;
+          const image = new Image(680,850);
+          image.src = 'obras/realismo-1034188455-' + i + '.webp';
+          image.decode().then(() => { if (token === revision) {render(image,i);pause();} }).catch(()=>{});
+        }
+      } else preference();
+    } else preference();
   });
-  motion.addEventListener('change', () => { if (motion.matches) still(); });
-  network?.addEventListener('change', () => { if (automatic && preferStill()) still(); });
-  new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting && !room.open && playing) pause();
-  }).observe(slot);
-  if (['', '#inicio', '#welcome'].includes(location.hash) && !preferStill() &&
-      !document.hidden && slot.getBoundingClientRect().top < innerHeight) run(0);
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pageshow',sync);
+  motion.addEventListener('change',preference);
+  network?.addEventListener('change',preference);
 })();
