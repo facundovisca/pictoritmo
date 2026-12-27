@@ -2,6 +2,13 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    <script>
+      if (location.origin === 'https://facundovisca.github.io' &&
+          location.pathname.match(/^\/pictoritmo\/(index\.html)?$/) && window === top &&
+          !new URLSearchParams(location.search).has('local')) {
+        location.replace('migrar.html' + location.hash);
+      }
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>pictoritmo · 1.3.2</title>
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -663,6 +670,11 @@
       <div class="actions"><h2 id="archiveTitle">Archivo personal</h2>
         <button id="abrirColectivo">Archivo colectivo</button>
         <button id="closeArchive" autofocus>Cerrar</button></div>
+      <div id="traerArchivo" hidden>
+        <button type="button" id="copiar">Recuperar obras</button>
+        <span id="estadoRecuperacion" role="status"></span>
+      </div>
+      <script defer src="migrar.js"></script>
       <div id="emptyArchive" hidden>
         <h3>Tu primera interpretación</h3>
         <p>Este espacio conserva un registro de las interpretaciones realizadas durante tu experiencia con pictoritmo.</p>
