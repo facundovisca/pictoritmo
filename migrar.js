@@ -86,8 +86,20 @@
 
   function destino() {
     const completado = 'pictoritmo:recuperado-v1';
-    if (leer(completado) === 'ok') return;
-    document.getElementById('traerArchivo').hidden = false;
+    const seccion = document.getElementById('traerArchivo');
+    function ocultar() {
+      seccion.hidden = true;
+      boton.hidden = true;
+      decir('');
+    }
+    if (leer(completado) === 'ok') return ocultar();
+    window.addEventListener('storage', e => {
+      if (e.key === completado && e.newValue === 'ok') ocultar();
+    });
+    window.addEventListener('pageshow', () => {
+      if (leer(completado) === 'ok') ocultar();
+    });
+    seccion.hidden = false;
     boton.hidden = false;
     boton.onclick = () => {
       const ventana = window.open(origen+'migrar.html?enviar','_blank');
@@ -132,7 +144,7 @@
                 decir('Encontramos dos versiones distintas de una obra. Conservamos ambas.');
                 return;
               }
-              decir('Verificadas '+(++recibidas)+' de '+total+' obras.');
+              recibidas++;
             } else if (d.tipo === 'claves') {
               comprobar(recibidas === total);
               const tieneMemoria = memoria.some(k=>leer(k)!==null);
@@ -156,11 +168,11 @@
               if (total > 0) localStorage.setItem(completado,'ok');
               puerto.postMessage('ok');
               cerrar();
-              decir(!total ? 'No encontramos obras para recuperar.' :
-                nuevas === 0 ? 'Tus obras ya están en el archivo.' :
-                nuevas === 1 ? 'Se recuperó 1 obra.' : 'Se recuperaron '+nuevas+' obras.');
-              boton.hidden = total > 0;
-              boton.disabled = false;
+              if (total) ocultar();
+              else {
+                decir('No encontramos obras para recuperar.');
+                boton.hidden = boton.disabled = false;
+              }
               const archivo = document.getElementById('archive');
               if (archivo.open && nuevas) archivo.abrir();
               return;
