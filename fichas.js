@@ -27,7 +27,7 @@ const fichas = (() => {
       description.textContent = value;
       info.append(term, description);
     }
-    add(work.style === 'Carbonilla' ? 'Soporte' : 'Paleta', work.palette);
+    add(['Grafito','Carbonilla'].includes(work.style) ? 'Soporte' : 'Paleta', work.palette);
     add('Fecha', date);
     if (Number.isFinite(work.activeMs) && work.activeMs > 0) {
       const seconds = Math.round(work.activeMs / 1000);

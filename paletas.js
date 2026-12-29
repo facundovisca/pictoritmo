@@ -15,11 +15,14 @@
     const charcoal = language.value === 'Carbonilla';
     const random = palette.value === 'random';
     const watercolor = language.value === 'Acuarela';
-    byId('paletteTitle').textContent = charcoal ? '03 / Soporte' :
+    byId('paletteTitle').textContent = (charcoal || language.value === 'Grafito') ? '03 / Soporte' :
       watercolor ? '03 / Pigmentos' : '03 / Paleta';
     byId('charcoalKey').hidden = !charcoal;
     let text = note.textContent;
-    if (charcoal) {
+    if (language.value === 'Grafito') {
+      tones.hidden = false;
+      text = 'Minas de H a 6B. La presión y el apoyo varían con cada trazo.';
+    } else if (charcoal) {
       // El carbón se representa por separado, a la izquierda de los papeles.
       if (!random && tones.children.length === 2) tones.firstElementChild.remove();
       [...tones.children].forEach((sample, index) => {
