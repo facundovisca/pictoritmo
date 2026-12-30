@@ -19,7 +19,10 @@
       watercolor ? '03 / Pigmentos' : '03 / Paleta';
     byId('charcoalKey').hidden = !charcoal;
     let text = note.textContent;
-    if (language.value === 'Grafito') {
+    if (language.value === 'Pastel seco') {
+      text = 'Papel arena · ' + pastelPictoritmo.estuches[palette.selectedIndex].nota;
+      tones.hidden = !tones.childElementCount;
+    } else if (language.value === 'Grafito') {
       tones.hidden = false;
       text = 'Minas de H a 6B. La presión y el apoyo varían con cada trazo.';
     } else if (charcoal) {

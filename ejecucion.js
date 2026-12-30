@@ -43,7 +43,7 @@ const controlesPintura = (() => {
 
   function stage() {
     // Acuarela y carbonilla identifican la fase en el trazo en curso.
-    if (Ia?.grafito) return Ia.phase;
+    if (Ia?.grafito || Ia?.pastel) return Ia.phase;
     if (Ia) return Ia.lines[T]?.phase || 'Preparando papel';
     if (Dt !== null) return 'Consolidación';
     if (u) return d[D];

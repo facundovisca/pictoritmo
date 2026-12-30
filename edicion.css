@@ -260,12 +260,11 @@ body:has(#project[open]){overflow:hidden}
 #welcome .accionesPersonales>button{color:#894335}
 #welcome .accionesPersonales button:disabled{color:#777;cursor:default;text-decoration:none}
 #obrasLocales[hidden]{display:none}
-@media(min-width:761px){
-  #serie>.seleccion .obraGrafito{grid-column:1/-1;width:42%;justify-self:center}
-}
-#app #samples [data-style="Grafito"]{grid-column:1/-1}
 #app #samples [data-style="Grafito"] img{object-position:center 48%}
 @media(min-width:461px) and (max-width:760px){
-  #app #samples{grid-template-columns:repeat(5,minmax(0,1fr))}
-  #app #samples [data-style="Grafito"]{grid-column:auto}
+  #app #samples{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 }
+
+#pastel{scroll-margin-top:5rem}
+.cover .title a[href="#pastel"]{color:inherit}

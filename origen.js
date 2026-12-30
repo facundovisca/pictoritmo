@@ -15,7 +15,7 @@ window.paletaOrigen = (() => {
     url = ''
     colores = []
     for (const estilo of ['Realismo','Impresionismo','Acuarela']) Ga.delete(estilo)
-    if (_a.value !== 'Carbonilla' && _a.value !== 'Grafito') Va.value = 'origen'
+    if (_a.value !== 'Carbonilla' && _a.value !== 'Grafito' && _a.value !== 'Pastel seco') Va.value = 'origen'
   }
 
   // Separar grupos por el canal de mayor amplitud. Ponderar por población
@@ -87,7 +87,7 @@ window.paletaOrigen = (() => {
   new MutationObserver(() => {
     if (!referencia.hasAttribute('src')) {
       nuevaFoto()
-      if (_a.value !== 'Carbonilla' && _a.value !== 'Grafito') mostrar()
+      if (_a.value !== 'Carbonilla' && _a.value !== 'Grafito' && _a.value !== 'Pastel seco') mostrar()
     }
   }).observe(referencia, {attributes:true, attributeFilter:['src']})
 

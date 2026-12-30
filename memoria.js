@@ -7,7 +7,7 @@
 
   function describeMemory() {
     const style = language.value;
-    if (style === 'Grafito' || style === 'Carbonilla' || style === 'Acuarela') {
+    if (style === 'Pastel seco' || style === 'Grafito' || style === 'Carbonilla' || style === 'Acuarela') {
       text.textContent = 'En ' + style + ', tus valoraciones quedan en el archivo sin modificar el recorrido de los trazos.';
     } else if (mode.value === 'original') {
       text.textContent = 'La próxima pintura se hará sin la influencia de valoraciones previas. El historial se conserva.';
