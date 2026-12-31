@@ -251,7 +251,24 @@ body:has(#project[open]){overflow:hidden}
 #app #rating{max-height:24dvh}
 }
 @media(max-width:460px){#app #samples{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:365px){#welcome nav{column-gap:5px;font-size:12px}}
+@media(max-width:540px){
+  #welcome nav{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:0;justify-items:start;font-size:clamp(11px,3.35vw,14px)
+  }
+  #welcome nav a{grid-column:span 2;padding:10px 0}
+  #welcome nav a:first-child{grid-column:span 3;width:auto;font-size:20px}
+  #welcome nav a:nth-child(2),#welcome nav #about{justify-self:end}
+  #welcome nav #workshopLink{grid-column:span 1;justify-self:end}
+  #welcome nav #verColectivo{justify-self:center}
+  #welcome .cover{padding:36px 0;gap:28px}
+  #welcome .title small{font-size:clamp(9px,2.7vw,11px);letter-spacing:.1em}
+  #welcome h1{font-size:19vw;margin:18px 0}
+  #welcome .title p{width:100%;font-size:16px;margin:16px 0}
+  #welcome .title p+p{font-size:15px}
+  #welcome #enter{margin-top:6px}
+  #serie h2{font-size:min(10vw,42px);margin:18px 0}
+}
 @media(prefers-reduced-motion:reduce){#welcome #enter{transition:none}}
 
 #welcome #laminasPersonales article>button{display:block;width:100%;padding:0;cursor:zoom-in}
