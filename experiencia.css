@@ -2,8 +2,8 @@
 #welcome .archivoInicio {grid-template-columns: minmax(0,1fr) minmax(0,1fr);column-gap:6vw}
 .archivoInicio>small {grid-column:1/-1;margin-bottom:24px}
 .archivoInicio>div:first-of-type {display:contents}
-.archivoInicio h2 {grid-row:2/5;align-self:start;font-size:clamp(42px,5.6vw,94px)}
-#welcome .archivoInicio>div:first-of-type>p:first-of-type {margin:0 0 12px;max-width:56ch;font-size:clamp(16px,1.35vw,21px)}
+.archivoInicio h2 {grid-row:2/5;align-self:start}
+#welcome .archivoInicio>div:first-of-type>p:first-of-type {margin:0 0 12px;max-width:56ch;font-size:clamp(16px,1.35vw,18px)}
 #welcome .archivoInicio .explorar {justify-self:start;align-self:start}
 #welcome .archivoInicio .notaArchivo {grid-column:2}
 #ultimasObras>p:empty {display:none}
@@ -11,7 +11,7 @@
 #ultimasObras>button {margin:8px auto}
 #ultimasObras>button:not([hidden]) {display:block}
 @media(max-width:760px){
-  .archivoInicio h2 {font-size:clamp(36px,8vw,52px);margin-bottom:20px}
+  .archivoInicio h2 {margin-bottom:20px}
 }
 /* Obra terminada */
 #app #view:has(#rating:not([hidden])) {gap:5px}

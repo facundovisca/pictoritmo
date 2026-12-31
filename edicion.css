@@ -1,5 +1,10 @@
 #welcome:not([hidden]){display:block;background:#f0ede5;color:#211f1c;padding:0 5vw;text-align:left;color-scheme:light}
-#welcome{place-items:stretch}
+#welcome{
+  place-items:stretch;
+  --titulo-seccion:clamp(34px,calc(24px + 2.93vw),64px);
+  --rotulo:clamp(11px,calc(10.6px + .103vw),12px);
+}
+#welcome :is(.title,#serie,.end,.archivoInicio) small{font-size:var(--rotulo)}
 #welcome #about{margin:0}
 #welcome #enter:focus-visible,#welcome a:focus-visible{outline:2px solid #a65b40;outline-offset:4px}
 #app:has(#rating:not([hidden])) :is(#pause,#tempoSlot,#stopPainting,.progress-row),
@@ -39,7 +44,7 @@ body.immersive #app #exitImm{
 #app #fresh{border-color:#a65b40}
 #app #tools[aria-expanded=true]{color:#efaf94}
 #welcome nav,.cover figcaption,.end{display:flex;align-items:center;gap:clamp(14px,3vw,50px)}
-#welcome nav{min-height:76px;border-bottom:1px solid #cec7bb;position:sticky;top:0;z-index:3;background:#f0ede5}
+#welcome nav{font-size:15px;min-height:76px;border-bottom:1px solid #cec7bb;position:sticky;top:0;z-index:3;background:#f0ede5}
 #serie{scroll-margin-top:var(--nav-height,76px)}
 @media(max-height:500px){#welcome nav{position:static}#serie{scroll-margin-top:0}}
 #welcome nav a:first-child{margin-right:auto;font:21px Georgia}
@@ -76,7 +81,7 @@ body:has(#projectionRoom[open]){overflow:hidden}
 #serie,.end,.archivoInicio{padding:7vw 0;border-top:1px solid #cec7bb}
 .archivoInicio{display:grid;grid-template-columns:23% minmax(0,1fr);column-gap:4vw}
 .archivoInicio>small{padding-top:.8em}
-.archivoInicio h2{font:normal clamp(38px,4.7vw,88px)/1.06 Georgia;letter-spacing:-.045em;margin:0;text-wrap:balance}
+.archivoInicio h2{font:normal var(--titulo-seccion)/1.06 Georgia;letter-spacing:-.045em;margin:0;text-wrap:balance}
 #welcome .archivoInicio p{max-width:63ch}
 #welcome .archivoInicio .explorar{display:inline-block;font:16px system-ui}
 #welcome .archivoInicio .notaArchivo{font:14px/1.5 system-ui;color:#675e55;margin:14px 0 0}
@@ -98,7 +103,7 @@ body:has(#projectionRoom[open]){overflow:hidden}
   :is(#laminasInicio,#laminasPersonales){grid-template-columns:1fr}
   :is(#laminasInicio,#laminasPersonales) img{height:auto;max-height:65vh}
 }
-#serie h2{font:normal clamp(42px,6vw,100px)/1 Georgia;letter-spacing:-.05em;margin:24px 0}
+#serie h2{font:normal var(--titulo-seccion)/1 Georgia;letter-spacing:-.05em;margin:24px 0}
 #serie>p{max-width:63ch}
 .plates{display:grid;grid-template-columns:1fr 1fr;gap:5vw 8vw;margin-top:5vw}
 .plates img{width:100%;display:block}
@@ -117,7 +122,6 @@ body:has(#projectionRoom[open]){overflow:hidden}
   }
   /* The first line's baseline tracks the middle of the image, independent of the caption. */
   #serie>.seleccion article{grid-column:auto;min-width:0;padding:0;line-height:0}
-  #serie>.seleccion h3{font-size:clamp(32px,3.6vw,36px)}
   #welcome #serie>.seleccion button{display:inline-block;vertical-align:middle}
   #welcome #serie>.seleccion [data-plate="2"]{width:94%}
 }
@@ -125,10 +129,9 @@ body:has(#projectionRoom[open]){overflow:hidden}
   #serie>.seleccion{width:91%;gap:36px;margin:36px auto 0}
   #serie>.seleccion article{width:96%;justify-self:center}
   #serie>.seleccion article:nth-child(odd){width:max(78%,min(100%,228px))}
-  #serie>.seleccion h3{font-size:min(9vw,36px)}
 }
 #welcome .plates button{width:100%;cursor:zoom-in}
-.plates h3{font:normal 36px Georgia;margin:14px 0 0}
+.plates h3{font:normal clamp(27px,calc(26px + .44vw),32px) Georgia;margin:14px 0 0}
 #welcome article p{max-width:50ch;font-size:16px;margin:8px 0}
 .end{display:grid;grid-template-columns:minmax(0,1fr) 52%;gap:4vw;align-items:center;padding:5vw 0}
 .end>img{display:block;width:100%;height:auto}
@@ -138,10 +141,10 @@ body:has(#projectionRoom[open]){overflow:hidden}
   /* El texto determina la altura de la fila. La captura conserva su proporción. */
   .end>img{height:0;min-height:100%;object-fit:contain;transform:scale(1.1)}
 }
-#welcome .end p{font:clamp(21px,2.1vw,30px)/1.35 Georgia;max-width:35ch}
+#welcome .end p{font:clamp(22px,calc(20px + .44vw),26px)/1.35 Georgia;max-width:35ch}
 @media(max-width:960px){
   .end{display:block}
-  #welcome .end p{max-width:48ch;font-size:clamp(22px,3vw,26px)}
+  #welcome .end p{max-width:48ch}
   .end>img{margin-top:32px}
 }
 #project,#plate,#archive{background:#f0ede5;color:#211f1c;color-scheme:light;--ivory:#211f1c;--ink:#f0ede5;--line:#cec7bb;--muted:#60594f}
@@ -183,7 +186,7 @@ body:has(#project[open]){overflow:hidden}
 #plate #zoomPlate{float:left}
 #plateLabel,.workCaption,#welcome #study .caption{font:14px/1.5 system-ui;color:#675f56}
 #study,#comparison{margin-top:6vw;border-top:1px solid #cec7bb;padding-top:5vw}
-#serie :is(#study,#comparison) h3{font:normal clamp(30px,4vw,56px)/1.1 Georgia;margin:18px 0;letter-spacing:-.035em}
+#serie :is(#study,#comparison) h3{text-wrap:balance;font:normal clamp(34px,calc(30px + 1.03vw),44px)/1.1 Georgia;margin:18px 0;letter-spacing:-.035em}
 #welcome :is(#study,#comparison)>p{max-width:68ch}
 #stills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2vw}
 #welcome #stills button{font:13px system-ui;text-align:left;font-variant-numeric:tabular-nums;cursor:zoom-in}
@@ -230,8 +233,8 @@ body:has(#project[open]){overflow:hidden}
 #welcome nav a:first-child{width:calc(100% - 60px)}
 #welcome nav a{white-space:nowrap}
 .cover{display:flex;flex-direction:column;align-items:stretch;gap:32px;min-height:auto;padding:44px 0}
-#welcome h1{font-size:16vw;margin:20px 0}
-#welcome p{font-size:15px}
+#welcome h1{font-size:clamp(68px,19vw,76px);margin:20px 0}
+#welcome p{font-size:16px}
 .cover img{height:min(112.5vw,62svh)}
 .cover figcaption{gap:6px;font-size:12px}
 .plates{grid-template-columns:1fr;gap:36px}
@@ -254,7 +257,7 @@ body:has(#project[open]){overflow:hidden}
 @media(max-width:540px){
   #welcome nav{
     display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
-    gap:0;justify-items:start;font-size:clamp(11px,3.35vw,14px)
+    gap:0;justify-items:start;font-size:clamp(13px,3.5vw,14px)
   }
   #welcome nav a{grid-column:span 2;padding:10px 0}
   #welcome nav a:first-child{grid-column:span 3;width:auto;font-size:20px}
@@ -262,12 +265,12 @@ body:has(#project[open]){overflow:hidden}
   #welcome nav #workshopLink{grid-column:span 1;justify-self:end}
   #welcome nav #verColectivo{justify-self:center}
   #welcome .cover{padding:36px 0;gap:28px}
-  #welcome .title small{font-size:clamp(9px,2.7vw,11px);letter-spacing:.1em}
-  #welcome h1{font-size:19vw;margin:18px 0}
+  #welcome .title small{letter-spacing:.1em}
+  #welcome h1{margin:18px 0}
   #welcome .title p{width:100%;font-size:16px;margin:16px 0}
   #welcome .title p+p{font-size:15px}
   #welcome #enter{margin-top:6px}
-  #serie h2{font-size:min(10vw,42px);margin:18px 0}
+  #serie h2{margin:18px 0}
 }
 @media(prefers-reduced-motion:reduce){#welcome #enter{transition:none}}
 
