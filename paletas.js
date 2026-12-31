@@ -20,8 +20,9 @@
     byId('charcoalKey').hidden = !charcoal;
     let text = note.textContent;
     if (language.value === 'Pastel seco') {
-      text = 'Papel arena · ' + pastelPictoritmo.estuches[palette.selectedIndex].nota;
-      tones.hidden = !tones.childElementCount;
+      text = random ? 'Papel arena · Al pintar se sortea una de las seis paletas.'
+        : 'Papel arena · ' + pastelPictoritmo.estuches[palette.selectedIndex].nota;
+      tones.hidden = random || !tones.childElementCount;
     } else if (language.value === 'Grafito') {
       tones.hidden = false;
       text = 'Minas de H a 6B. La presión y el apoyo varían con cada trazo.';
