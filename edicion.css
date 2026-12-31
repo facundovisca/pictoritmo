@@ -111,20 +111,21 @@ body:has(#projectionRoom[open]){overflow:hidden}
   .plates article:nth-child(odd){padding-right:2vw}
   .plates article:nth-child(even){padding-left:2vw}
   #serie>.seleccion{
-    width:min(100%,max(650px,74vw));margin:4vw auto 0;
+    width:max(596px,68vw);margin:clamp(40px,4vw,76px) auto 0;
     grid-template-columns:minmax(0,42fr) minmax(0,58fr);
-    gap:clamp(24px,2.5vw,48px) 6vw;align-items:baseline
+    gap:clamp(40px,4vw,76px) 6vw;align-items:baseline
   }
   /* The first line's baseline tracks the middle of the image, independent of the caption. */
   #serie>.seleccion article{grid-column:auto;min-width:0;padding:0;line-height:0}
+  #serie>.seleccion h3{font-size:clamp(32px,3.6vw,36px)}
   #welcome #serie>.seleccion button{display:inline-block;vertical-align:middle}
   #welcome #serie>.seleccion [data-plate="2"]{width:94%}
 }
 @media(max-width:760px){
-  #serie>.seleccion{gap:24px;margin-top:28px}
+  #serie>.seleccion{width:91%;gap:36px;margin:36px auto 0}
   #serie>.seleccion article{width:96%;justify-self:center}
-  #serie>.seleccion article:nth-child(odd){width:max(78%,min(100%,250px))}
-  #serie>.seleccion article:last-child{width:88%}
+  #serie>.seleccion article:nth-child(odd){width:max(78%,min(100%,228px))}
+  #serie>.seleccion h3{font-size:min(9vw,36px)}
 }
 #welcome .plates button{width:100%;cursor:zoom-in}
 .plates h3{font:normal 36px Georgia;margin:14px 0 0}
